@@ -4,4 +4,5 @@ pubspec.lock
 .DS_Store
 app/.flutter-plugins
 app/.flutter-plugins-dependencies
-app/.metadata
+.idea/
+*.iml
