@@ -1,4 +1,4 @@
-import 'package:kompass_core/kompass_core.dart';
+import 'package:lotse_core/lotse_core.dart';
 
 /// Speicher für alle App-Daten. Auf dem Gerät verschlüsselt
 /// ([SqlCipherRepository]), in Tests im Arbeitsspeicher.

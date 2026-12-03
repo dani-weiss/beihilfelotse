@@ -9,11 +9,11 @@ import 'ui/home_page.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final repo = await SqlCipherRepository.open();
-  runApp(BeihilfeKompassApp(repository: repo));
+  runApp(BeihilfeLotseApp(repository: repo));
 }
 
-class BeihilfeKompassApp extends StatefulWidget {
-  const BeihilfeKompassApp({
+class BeihilfeLotseApp extends StatefulWidget {
+  const BeihilfeLotseApp({
     super.key,
     required this.repository,
     this.clock,
@@ -23,10 +23,10 @@ class BeihilfeKompassApp extends StatefulWidget {
   final DateTime Function()? clock;
 
   @override
-  State<BeihilfeKompassApp> createState() => _BeihilfeKompassAppState();
+  State<BeihilfeLotseApp> createState() => _BeihilfeLotseAppState();
 }
 
-class _BeihilfeKompassAppState extends State<BeihilfeKompassApp> {
+class _BeihilfeLotseAppState extends State<BeihilfeLotseApp> {
   late final AppState _state = AppState(widget.repository, clock: widget.clock)
     ..load();
 
@@ -42,7 +42,7 @@ class _BeihilfeKompassAppState extends State<BeihilfeKompassApp> {
     return AppScope(
       state: _state,
       child: MaterialApp(
-        title: 'Beihilfe-Kompass',
+        title: 'Beihilfe-Lotse',
         debugShowCheckedModeBanner: false,
         locale: const Locale('de', 'DE'),
         supportedLocales: const [Locale('de', 'DE')],

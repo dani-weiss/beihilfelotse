@@ -1,5 +1,5 @@
-name: kompass_core
-description: Datenmodell und Rechenlogik für Beihilfe-Kompass (reines Dart, ohne Flutter).
+name: lotse_core
+description: Datenmodell und Rechenlogik für Beihilfe-Lotse (reines Dart, ohne Flutter).
 version: 0.1.0
 publish_to: none
 

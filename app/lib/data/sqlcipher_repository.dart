@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:kompass_core/kompass_core.dart';
+import 'package:lotse_core/lotse_core.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_sqlcipher/sqflite.dart';
 
@@ -12,13 +12,13 @@ import 'repository.dart';
 ///
 /// Der Schlüssel wird beim ersten Start zufällig erzeugt und nur im
 /// Schlüsselbund (iOS Keychain / Android Keystore) abgelegt. Die Datensätze
-/// werden als JSON im Format von `kompass_core` gespeichert; so bleiben
+/// werden als JSON im Format von `lotse_core` gespeichert; so bleiben
 /// Speicher und Backup identisch.
 class SqlCipherRepository implements Repository {
   SqlCipherRepository._(this._db);
 
-  static const _keyName = 'beihilfe_kompass_db_key';
-  static const _dbName = 'beihilfe_kompass.db';
+  static const _keyName = 'beihilfelotse_db_key';
+  static const _dbName = 'beihilfelotse.db';
 
   final Database _db;
 

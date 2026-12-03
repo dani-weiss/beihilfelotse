@@ -110,11 +110,11 @@ class SettingsPage extends StatelessWidget {
         .convert(state.exportBackup().toJson(exportedAt: now));
     final dir = await getTemporaryDirectory();
     final stamp = now.toIso8601String().substring(0, 10);
-    final file = File(p.join(dir.path, 'beihilfe-kompass-$stamp.json'));
+    final file = File(p.join(dir.path, 'beihilfelotse-$stamp.json'));
     await file.writeAsString(json);
     await SharePlus.instance.share(ShareParams(
       files: [XFile(file.path, mimeType: 'application/json')],
-      subject: 'Beihilfe-Kompass Sicherung $stamp',
+      subject: 'Beihilfe-Lotse Sicherung $stamp',
     ));
   }
 }

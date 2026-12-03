@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:kompass_core/kompass_core.dart';
+import 'package:lotse_core/lotse_core.dart';
 import 'package:test/test.dart';
 
 void main() {

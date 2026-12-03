@@ -1,17 +1,17 @@
-name: kompass_core
+name: lotse_core
 
 on:
   push:
-    paths: ['packages/kompass_core/**', '.github/workflows/core.yml']
+    paths: ['packages/lotse_core/**', '.github/workflows/core.yml']
   pull_request:
-    paths: ['packages/kompass_core/**', '.github/workflows/core.yml']
+    paths: ['packages/lotse_core/**', '.github/workflows/core.yml']
 
 jobs:
   test:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: packages/kompass_core
+        working-directory: packages/lotse_core
     steps:
       - uses: actions/checkout@v4
       - uses: dart-lang/setup-dart@v1

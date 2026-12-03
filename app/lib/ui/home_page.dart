@@ -113,9 +113,9 @@ class _Welcome extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Icon(Icons.explore, size: 64, color: theme.colorScheme.primary),
+              Icon(Icons.sailing, size: 64, color: theme.colorScheme.primary),
               const SizedBox(height: 16),
-              Text('Willkommen beim Beihilfe-Kompass',
+              Text('Willkommen beim Beihilfe-Lotsen',
                   style: theme.textTheme.headlineSmall,
                   textAlign: TextAlign.center),
               const SizedBox(height: 12),

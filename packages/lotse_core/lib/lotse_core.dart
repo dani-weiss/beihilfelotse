@@ -1,4 +1,4 @@
-/// Datenmodell und Rechenlogik für Beihilfe-Kompass.
+/// Datenmodell und Rechenlogik für Beihilfe-Lotse.
 library;
 
 export 'src/calc/apply_decision.dart';

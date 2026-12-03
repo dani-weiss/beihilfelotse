@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/widgets.dart';
-import 'package:kompass_core/kompass_core.dart';
+import 'package:lotse_core/lotse_core.dart';
 
 import '../data/repository.dart';
 

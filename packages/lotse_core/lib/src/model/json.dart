@@ -187,7 +187,7 @@ class Backup {
   final List<ReimbursementDecision> decisions;
 
   Json toJson({DateTime? exportedAt}) => {
-        'app': 'beihilfe-kompass',
+        'app': 'beihilfelotse',
         'schemaVersion': jsonSchemaVersion,
         if (exportedAt != null) 'exportedAt': exportedAt.toIso8601String(),
         'profiles': profiles.map(profileToJson).toList(),
@@ -196,8 +196,8 @@ class Backup {
       };
 
   factory Backup.fromJson(Json j) {
-    if (j['app'] != 'beihilfe-kompass') {
-      throw const FormatException('Keine Beihilfe-Kompass-Sicherung');
+    if (j['app'] != 'beihilfelotse') {
+      throw const FormatException('Keine Beihilfe-Lotse-Sicherung');
     }
     final version = (j['schemaVersion'] as num?)?.toInt() ?? 0;
     if (version > jsonSchemaVersion) {

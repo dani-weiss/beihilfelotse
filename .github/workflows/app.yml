@@ -2,9 +2,9 @@ name: app
 
 on:
   push:
-    paths: ['app/**', 'packages/kompass_core/**', '.github/workflows/app.yml']
+    paths: ['app/**', 'packages/lotse_core/**', '.github/workflows/app.yml']
   pull_request:
-    paths: ['app/**', 'packages/kompass_core/**', '.github/workflows/app.yml']
+    paths: ['app/**', 'packages/lotse_core/**', '.github/workflows/app.yml']
 
 jobs:
   test:

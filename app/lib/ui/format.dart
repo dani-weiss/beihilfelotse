@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:kompass_core/kompass_core.dart';
+import 'package:lotse_core/lotse_core.dart';
 
 final _date = DateFormat('dd.MM.yyyy');
 

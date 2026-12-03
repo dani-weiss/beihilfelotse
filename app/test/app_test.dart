@@ -1,8 +1,8 @@
-import 'package:beihilfe_kompass/data/repository.dart';
-import 'package:beihilfe_kompass/main.dart';
+import 'package:beihilfelotse/data/repository.dart';
+import 'package:beihilfelotse/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kompass_core/kompass_core.dart';
+import 'package:lotse_core/lotse_core.dart';
 
 const daniel = InsuranceProfile.badenWuerttemberg(
   id: 'daniel',
@@ -25,7 +25,7 @@ Future<void> pumpApp(WidgetTester tester, Repository repo) async {
   tester.view.physicalSize = const Size(1200, 4000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(BeihilfeKompassApp(
+  await tester.pumpWidget(BeihilfeLotseApp(
     repository: repo,
     clock: () => DateTime(2026, 12, 3),
   ));
@@ -35,7 +35,7 @@ Future<void> pumpApp(WidgetTester tester, Repository repo) async {
 void main() {
   testWidgets('Ohne Personen: Willkommen, Person anlegen', (tester) async {
     await pumpApp(tester, InMemoryRepository());
-    expect(find.text('Willkommen beim Beihilfe-Kompass'), findsOneWidget);
+    expect(find.text('Willkommen beim Beihilfe-Lotsen'), findsOneWidget);
 
     await tester.tap(find.text('Person anlegen'));
     await tester.pumpAndSettle();
