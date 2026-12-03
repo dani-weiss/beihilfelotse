@@ -6,5 +6,6 @@ export 'src/calc/recommendation.dart';
 export 'src/calc/year_summary.dart';
 export 'src/model/decision.dart';
 export 'src/model/invoice.dart';
+export 'src/model/json.dart';
 export 'src/model/money.dart';
 export 'src/model/profile.dart';

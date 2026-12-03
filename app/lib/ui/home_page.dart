@@ -1,0 +1,143 @@
+import 'package:flutter/material.dart';
+
+import '../state/app_state.dart';
+import 'dashboard_page.dart';
+import 'invoice_form_page.dart';
+import 'invoice_list_page.dart';
+import 'profile_form_page.dart';
+import 'settings_page.dart';
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+
+    if (!state.loaded) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (state.profiles.isEmpty) {
+      return const _Welcome();
+    }
+
+    final pages = [
+      const DashboardPage(),
+      const InvoiceListPage(),
+      const SettingsPage(),
+    ];
+    final titles = ['Übersicht', 'Rechnungen', 'Einstellungen'];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(titles[_tab]),
+        actions: [if (_tab < 2) const _PersonSwitcher()],
+      ),
+      body: pages[_tab],
+      floatingActionButton: _tab < 2
+          ? FloatingActionButton.extended(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => const InvoiceFormPage())),
+              icon: const Icon(Icons.add),
+              label: const Text('Rechnung'),
+            )
+          : null,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _tab,
+        onDestinationSelected: (i) => setState(() => _tab = i),
+        destinations: const [
+          NavigationDestination(
+              icon: Icon(Icons.insights_outlined),
+              selectedIcon: Icon(Icons.insights),
+              label: 'Übersicht'),
+          NavigationDestination(
+              icon: Icon(Icons.receipt_long_outlined),
+              selectedIcon: Icon(Icons.receipt_long),
+              label: 'Rechnungen'),
+          NavigationDestination(
+              icon: Icon(Icons.settings_outlined),
+              selectedIcon: Icon(Icons.settings),
+              label: 'Einstellungen'),
+        ],
+      ),
+    );
+  }
+}
+
+class _PersonSwitcher extends StatelessWidget {
+  const _PersonSwitcher();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final current = state.selectedProfile!;
+    if (state.profiles.length < 2) return const SizedBox.shrink();
+    return PopupMenuButton<String>(
+      tooltip: 'Person wechseln',
+      initialValue: current.id,
+      onSelected: state.selectPerson,
+      itemBuilder: (_) => [
+        for (final p in state.profiles)
+          PopupMenuItem(value: p.id, child: Text(p.name)),
+      ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Row(children: [
+          const Icon(Icons.person_outline),
+          const SizedBox(width: 4),
+          Text(current.name),
+        ]),
+      ),
+    );
+  }
+}
+
+class _Welcome extends StatelessWidget {
+  const _Welcome();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Icon(Icons.explore, size: 64, color: theme.colorScheme.primary),
+              const SizedBox(height: 16),
+              Text('Willkommen beim Beihilfe-Kompass',
+                  style: theme.textTheme.headlineSmall,
+                  textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              const Text(
+                'Lege zuerst eine Person an: Bemessungssatz, '
+                'Kostendämpfungspauschale und die erwartete '
+                'Beitragsrückerstattung deiner PKV. Alle Daten bleiben '
+                'verschlüsselt auf diesem Gerät.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 24),
+              FilledButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                        builder: (_) => const ProfileFormPage())),
+                icon: const Icon(Icons.person_add),
+                label: const Text('Person anlegen'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
