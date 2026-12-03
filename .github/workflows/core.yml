@@ -1,7 +1,9 @@
 name: lotse_core
 
 on:
+  # Auf main nach dem Merge, sonst nur einmal pro Pull Request.
   push:
+    branches: [main]
     paths: ['packages/lotse_core/**', '.github/workflows/core.yml']
   pull_request:
     paths: ['packages/lotse_core/**', '.github/workflows/core.yml']
