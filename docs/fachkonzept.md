@@ -49,7 +49,9 @@ teilweise erstattet oder abgelehnt, plus der gekürzte Betrag.
 
 ## Fotografieren und Erkennen
 
-Die Texterkennung läuft mit Google ML Kit vollständig auf dem Gerät.
+Die Texterkennung läuft vollständig auf dem Gerät: auf Android mit Google
+ML Kit, auf iOS mit Apples Vision-Framework (das ML-Kit-Plugin stürzt auf
+iOS mit Swift Package Manager ab, weil seine Modelldateien fehlen).
 Quellen: Kamera, Fotogalerie oder eine Datei auf dem Handy (Bild oder PDF,
 z. B. aus Downloads oder einem Mail-Anhang). Bei PDFs mit Textebene wird der
 Text direkt gelesen (pdfrx/PDFium), gescannte PDF-Seiten werden gerendert

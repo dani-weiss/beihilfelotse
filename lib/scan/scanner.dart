@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
@@ -46,8 +47,8 @@ abstract class TextScanner {
   Future<void> delete(String fileName);
 }
 
-/// Umsetzung mit image_picker und Google ML Kit (On-Device-Modell für
-/// lateinische Schrift).
+/// Umsetzung mit image_picker/file_picker und Texterkennung auf dem Gerät:
+/// Google ML Kit (lateinische Schrift) auf Android, Apples Vision auf iOS.
 ///
 /// Fotos liegen im privaten Dokumentenordner der App. Auf iOS schützt sie
 /// die Datenverschlüsselung des Systems, auf Android die App-Sandbox.
@@ -120,7 +121,28 @@ class MlKitTextScanner implements TextScanner {
     return File(p.join((await _dir()).path, '$id$ext'));
   }
 
+  static const _vision = MethodChannel('de.beihilfelotse/vision');
+
   Future<List<OcrLine>> _recognize(String path, {double offsetTop = 0}) async {
+    // iOS: Apples Vision-Framework (siehe AppDelegate.swift). Das ML-Kit-
+    // Plugin stürzt dort mit Swift Package Manager ab, weil seine
+    // Modelldateien nicht im App-Bundle landen.
+    if (Platform.isIOS) {
+      final found = await _vision.invokeListMethod<Map<Object?, Object?>>(
+            'recognize',
+            {'path': path},
+          ) ??
+          const [];
+      return [
+        for (final l in found)
+          OcrLine(
+            l['text']! as String,
+            top: offsetTop + (l['top']! as num).toDouble(),
+            left: (l['left']! as num).toDouble(),
+            height: (l['height']! as num).toDouble(),
+          ),
+      ];
+    }
     final recognizer =
         _recognizer ??= TextRecognizer(script: TextRecognitionScript.latin);
     final recognized =
