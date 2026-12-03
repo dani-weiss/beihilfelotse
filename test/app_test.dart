@@ -29,14 +29,16 @@ class FakeScanner implements TextScanner {
   FakeScanner([this.pages = const []]);
 
   final List<List<String>> pages;
+  final sources = <ScanSource>[];
   int _n = 0;
 
   @override
   Future<ScanResult?> scan(ScanSource source) async {
+    sources.add(source);
     if (_n >= pages.length) return null;
     final lines = pages[_n++];
     return ScanResult(
-      fileName: 'foto$_n.jpg',
+      fileName: source == ScanSource.file ? 'datei$_n.pdf' : 'foto$_n.jpg',
       lines: [for (final l in lines) OcrLine(l)],
     );
   }
@@ -147,6 +149,35 @@ void main() {
     expect(saved.amount, const Euro.cents(2144));
     expect(saved.treatmentDate, DateTime(2026, 7, 14));
     expect(saved.attachments, ['foto1.jpg']);
+  });
+
+  testWidgets('Rechnung als Datei (PDF) wählen', (tester) async {
+    final repo = InMemoryRepository(profiles: [daniel]);
+    final scanner = FakeScanner([
+      [
+        'Praxis Dr. Beispiel',
+        'Rechnungsdatum: 02.11.2026',
+        'Behandlungsdatum: 28.10.2026',
+        'Rechnungsbetrag  87,30 €',
+      ],
+    ]);
+    await pumpApp(tester, repo, scanner: scanner);
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('scan-file')));
+    await tester.pumpAndSettle();
+
+    expect(scanner.sources, [ScanSource.file]);
+    expect(find.text('87,30'), findsOneWidget);
+    expect(find.byIcon(Icons.picture_as_pdf_outlined), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('invoice-save')));
+    await tester.pumpAndSettle();
+    final saved = (await repo.loadInvoices()).single;
+    expect(saved.amount, const Euro.cents(8730));
+    expect(saved.invoiceDate, DateTime(2026, 11, 2));
+    expect(saved.attachments, ['datei1.pdf']);
   });
 
   testWidgets('Bescheid scannen überträgt Erstattungen', (tester) async {

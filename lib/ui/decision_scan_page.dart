@@ -155,21 +155,28 @@ class _DecisionScanPageState extends State<DecisionScanPage> {
             onSelectionChanged: (s) => _changePayer(s.first),
           ),
           const SizedBox(height: 12),
+          FilledButton.tonalIcon(
+            onPressed: _scanning ? null : () => _scan(ScanSource.camera),
+            icon: const Icon(Icons.photo_camera_outlined),
+            label: Text(_pages.isEmpty ? 'Fotografieren' : 'Weitere Seite fotografieren'),
+          ),
+          const SizedBox(height: 8),
           Row(
             children: [
-              Expanded(
-                child: FilledButton.tonalIcon(
-                  onPressed: _scanning ? null : () => _scan(ScanSource.camera),
-                  icon: const Icon(Icons.photo_camera_outlined),
-                  label: Text(_pages.isEmpty ? 'Fotografieren' : 'Weitere Seite'),
-                ),
-              ),
-              const SizedBox(width: 8),
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: _scanning ? null : () => _scan(ScanSource.gallery),
                   icon: const Icon(Icons.photo_library_outlined),
                   label: const Text('Aus Galerie'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  key: const Key('decision-scan-file'),
+                  onPressed: _scanning ? null : () => _scan(ScanSource.file),
+                  icon: const Icon(Icons.attach_file),
+                  label: const Text('Datei / PDF'),
                 ),
               ),
             ],

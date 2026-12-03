@@ -1,10 +1,13 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:pdfrx/pdfrx.dart' show PdfViewer;
+
+import '../scan/scanner.dart';
 
 import '../state/app_state.dart';
 
-/// Vorschaubilder angehängter Fotos. Antippen öffnet das Foto groß.
+/// Vorschaubilder angehängter Fotos und PDFs. Antippen öffnet sie groß.
 class AttachmentStrip extends StatelessWidget {
   const AttachmentStrip({super.key, required this.fileNames, this.onRemove});
 
@@ -28,13 +31,16 @@ class AttachmentStrip extends StatelessWidget {
             future: scanner.fileFor(name),
             builder: (context, snap) {
               final file = snap.data;
-              final thumb = file != null && file.existsSync()
+              final pdf = isPdfAttachment(name);
+              final thumb = file != null && file.existsSync() && !pdf
                   ? Image.file(file, width: 72, height: 88, fit: BoxFit.cover)
                   : Container(
                       width: 72,
                       height: 88,
                       color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                      child: const Icon(Icons.description_outlined),
+                      child: Icon(pdf
+                          ? Icons.picture_as_pdf_outlined
+                          : Icons.description_outlined),
                     );
               return Stack(
                 children: [
@@ -78,9 +84,11 @@ class _PhotoPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(),
-        body: InteractiveViewer(
-          maxScale: 5,
-          child: Center(child: Image.file(file)),
-        ),
+        body: isPdfAttachment(file.path)
+            ? PdfViewer.file(file.path)
+            : InteractiveViewer(
+                maxScale: 5,
+                child: Center(child: Image.file(file)),
+              ),
       );
 }

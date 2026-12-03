@@ -50,7 +50,11 @@ teilweise erstattet oder abgelehnt, plus der gekürzte Betrag.
 ## Fotografieren und Erkennen
 
 Die Texterkennung läuft mit Google ML Kit vollständig auf dem Gerät.
-Fotos liegen im privaten Dokumentenordner der App (`anhaenge/`).
+Quellen: Kamera, Fotogalerie oder eine Datei auf dem Handy (Bild oder PDF,
+z. B. aus Downloads oder einem Mail-Anhang). Bei PDFs mit Textebene wird der
+Text direkt gelesen (pdfrx/PDFium), gescannte PDF-Seiten werden gerendert
+und wie Fotos erkannt (höchstens 10 Seiten). Fotos und PDFs liegen im
+privaten Dokumentenordner der App (`anhaenge/`).
 
 - **Rechnung** (`parseInvoiceText`): Betrag über Stichwörter wie
   „Rechnungsbetrag“ oder „Gesamtbetrag“, sonst der größte Betrag.
