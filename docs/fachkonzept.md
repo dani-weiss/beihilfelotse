@@ -1,4 +1,4 @@
-# Fachkonzept Beihilfe-Kompass
+# Fachkonzept Beihilfelotse
 
 Stand: 3. Dezember 2026. Grundlage sind Daniels bisherige Excel-Liste und
 öffentliche Quellen (unten). Alle Regeln sind in der App pro Person
@@ -21,7 +21,7 @@ auf dem Gerät, ohne Cloud-Synchronisierung. Zielplattformen: Android und iOS.
 | Antragsfrist | Bund: 3 Jahre nach Rechnungsdatum (§ 54 BBhV). Länder meist 1–2 Jahre. Nach Ablauf verfällt der Anspruch. | `beihilfeDeadline` |
 | Beitragsrückerstattung (BRE) | Die PKV zahlt Beiträge zurück, wenn im Kalenderjahr keine Leistungen aus dem Tarif bezogen wurden. Maßgeblich ist das **Behandlungsdatum**, nicht das Rechnungsdatum. | `expectedPremiumRefund` |
 
-## Rechenlogik (Paket `kompass_core`)
+## Rechenlogik (Paket `lotse_core`)
 
 Pro Person und Behandlungsjahr (`YearSummary`):
 
