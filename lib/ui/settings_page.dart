@@ -1,13 +1,16 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:file_picker/file_picker.dart' show FilePicker, FileType;
 import 'package:flutter/material.dart';
+import 'package:lotse_core/lotse_core.dart' show Backup;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../state/app_state.dart';
 import 'format.dart';
+import 'help.dart';
 import 'profile_form_page.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -54,8 +57,23 @@ class SettingsPage extends StatelessWidget {
         ListTile(
           leading: const Icon(Icons.ios_share),
           title: const Text('Sicherung exportieren'),
-          subtitle: const Text('JSON-Datei mit allen Personen und Rechnungen'),
+          subtitle: const Text('JSON-Datei mit allen Personen und Rechnungen '
+              '(ohne Fotos)'),
           onTap: () => _export(context),
+        ),
+        ListTile(
+          leading: const Icon(Icons.settings_backup_restore),
+          title: const Text('Sicherung wiederherstellen'),
+          subtitle: const Text('Ersetzt alle Daten auf diesem Gerät'),
+          onTap: () => _restore(context),
+        ),
+        const Divider(),
+        ListTile(
+          leading: const Icon(Icons.help_outline),
+          title: const Text('Erklärungen'),
+          subtitle: const Text('Pauschale, Beitragsrückerstattung, Fristen'),
+          onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const HelpPage())),
         ),
         const ListTile(
           leading: Icon(Icons.lock_outline),
@@ -106,7 +124,8 @@ class SettingsPage extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         title: Text('$name löschen?'),
         content: const Text(
-            'Alle Rechnungen dieser Person werden ebenfalls gelöscht.'),
+            'Alle Rechnungen dieser Person werden ebenfalls gelöscht. '
+            'Das lässt sich nicht rückgängig machen.'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
@@ -128,7 +147,8 @@ class SettingsPage extends StatelessWidget {
         title: const Text('Sicherung exportieren?'),
         content: const Text(
             'Die Datei ist nicht verschlüsselt und enthält Gesundheitsdaten. '
-            'Speichere sie nur an einem sicheren Ort.'),
+            'Speichere sie nur an einem sicheren Ort. Fotos und PDFs sind '
+            'nicht enthalten.'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
@@ -152,5 +172,47 @@ class SettingsPage extends StatelessWidget {
       files: [XFile(file.path, mimeType: 'application/json')],
       subject: 'Beihilfelotse Sicherung $stamp',
     ));
+  }
+
+  Future<void> _restore(BuildContext context) async {
+    final state = AppScope.read(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final picked = await FilePicker.pickFile(
+      type: FileType.custom,
+      allowedExtensions: const ['json'],
+    );
+    if (picked == null) return;
+    final Backup backup;
+    try {
+      final text = await picked.xFile.readAsString();
+      backup = Backup.fromJson(jsonDecode(text) as Map<String, Object?>);
+    } catch (_) {
+      messenger.showSnackBar(const SnackBar(
+          content: Text('Diese Datei ist keine Beihilfelotse-Sicherung.')));
+      return;
+    }
+    if (!context.mounted) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Sicherung wiederherstellen?'),
+        content: Text('${backup.profiles.length} Personen und '
+            '${backup.invoices.length} Rechnungen aus der Datei ersetzen alle '
+            'Daten auf diesem Gerät. Das lässt sich nicht rückgängig machen. '
+            'Exportiere vorher eine Sicherung, wenn du unsicher bist.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Abbrechen')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Ersetzen')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await state.restoreBackup(backup);
+    messenger.showSnackBar(
+        const SnackBar(content: Text('Sicherung wiederhergestellt')));
   }
 }

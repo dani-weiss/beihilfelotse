@@ -36,6 +36,33 @@ class _DecisionScanPageState extends State<DecisionScanPage> {
   Euro? _total;
   List<_Row> _rows = [];
   bool _scanning = false;
+  bool _applied = false;
+
+  Future<void> _confirmDiscard() async {
+    final navigator = Navigator.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Bescheid verwerfen?'),
+        content: const Text('Die gescannten Seiten werden nicht übernommen.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Weiter bearbeiten')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Verwerfen')),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final scanner = AppScope.read(context).scanner;
+    for (final f in _pages) {
+      await scanner.delete(f);
+    }
+    _applied = true;
+    navigator.pop();
+  }
 
   @override
   void dispose() {
@@ -63,7 +90,7 @@ class _DecisionScanPageState extends State<DecisionScanPage> {
                 'Foto oder füge eine weitere Seite hinzu.')));
       }
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('Scan fehlgeschlagen: $e')));
+      messenger.showSnackBar(SnackBar(content: Text(friendlyScanError(e))));
     } finally {
       if (mounted) setState(() => _scanning = false);
     }
@@ -119,6 +146,7 @@ class _DecisionScanPageState extends State<DecisionScanPage> {
       attachments: List.unmodifiable(_pages),
     );
     final outcomes = await state.applyAndSaveDecision(decision);
+    _applied = true;
     final partial = outcomes
         .where((o) => o.invoice.claimFor(_payer).status ==
             ClaimStatus.partiallyReimbursed)
@@ -138,14 +166,36 @@ class _DecisionScanPageState extends State<DecisionScanPage> {
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     final profile = state.selectedProfile!;
-    final invoices = state.invoicesOfSelected;
+    // Beim Kostenträger eingereichte Rechnungen zuerst, sie sind die
+    // wahrscheinlichen Kandidaten.
+    bool submitted(Invoice i) =>
+        i.claimFor(_payer).status == ClaimStatus.submitted;
+    final invoices = [
+      ...state.invoicesOfSelected.where(submitted),
+      ...state.invoicesOfSelected.where((i) => !submitted(i)),
+    ];
     final theme = Theme.of(context);
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Bescheid scannen')),
+    return PopScope(
+      canPop: _pages.isEmpty || _applied,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _confirmDiscard();
+      },
+      child: Scaffold(
+      appBar: AppBar(title: const Text('Bescheid erfassen')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
         children: [
+          if (_pages.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(
+                'Wähle, von wem der Bescheid ist, und fotografiere ihn. '
+                'Mehrseitige Bescheide Seite für Seite. Die App ordnet die '
+                'Positionen deinen Rechnungen zu und zeigt Kürzungen an.',
+                style: theme.textTheme.bodyMedium,
+              ),
+            ),
           SegmentedButton<Payer>(
             segments: [
               const ButtonSegment(value: Payer.beihilfe, label: Text('Beihilfe')),
@@ -200,10 +250,29 @@ class _DecisionScanPageState extends State<DecisionScanPage> {
             ),
           if (_pages.isNotEmpty) ...[
             const SizedBox(height: 16),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text('Bescheid vom '
+                  '${_date == null ? '(Datum wählen)' : formatDate(_date!)}'),
+              subtitle: _total == null
+                  ? null
+                  : Text('Erstattung laut Bescheid ${formatEuro(_total!)}'),
+              trailing: const Icon(Icons.calendar_today),
+              onTap: () async {
+                final d = await showDatePicker(
+                  context: context,
+                  initialDate: _date ?? state.today,
+                  firstDate: DateTime(2000),
+                  lastDate: DateTime(2100),
+                );
+                if (d != null) setState(() => _date = d);
+              },
+            ),
             Text(
-              'Bescheid vom ${_date == null ? '–' : formatDate(_date!)}'
-              '${_total == null ? '' : ' · Erstattung laut Bescheid ${formatEuro(_total!)}'}',
-              style: theme.textTheme.titleSmall,
+              '${_rows.where((r) => r.invoiceId != null).length} von '
+              '${_rows.length} Positionen zugeordnet. Bitte prüfen, vor allem '
+              'die Beträge.',
+              style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 8),
             for (final r in _rows)
@@ -225,6 +294,7 @@ class _DecisionScanPageState extends State<DecisionScanPage> {
               icon: const Icon(Icons.check),
               label: const Text('Übernehmen'),
             ),
+    ),
     );
   }
 }

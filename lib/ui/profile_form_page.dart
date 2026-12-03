@@ -153,12 +153,17 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 24),
+            Text('Beihilfe', style: Theme.of(context).textTheme.titleMedium),
             TextFormField(
               controller: _rate,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
-                  labelText: 'Bemessungssatz Beihilfe', suffixText: '%'),
+                  labelText: 'Bemessungssatz Beihilfe',
+                  suffixText: '%',
+                  helperText: 'Meist 50 %, mit zwei Kindern oder im '
+                      'Ruhestand 70 %. Steht im Beihilfebescheid.',
+                  helperMaxLines: 2),
               validator: (v) {
                 final n = int.tryParse((v ?? '').trim());
                 return n == null || n < 0 || n > 100 ? '0 bis 100' : null;
@@ -172,7 +177,9 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
               decoration: const InputDecoration(
                   labelText: 'Kostendämpfungspauschale pro Jahr',
                   suffixText: '€',
-                  helperText: 'BW: abhängig von der Besoldungsgruppe'),
+                  helperText: 'BW nach Besoldungsgruppe, z. B. A 13/A 14: '
+                      '180 €. 0, wenn es keine gibt (z. B. Bund).',
+                  helperMaxLines: 2),
               validator: _euroValidator,
             ),
             TextFormField(
@@ -181,14 +188,18 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
                   const TextInputType.numberWithOptions(decimal: true),
               decoration: const InputDecoration(
                   labelText: 'Mindestbetrag für einen Antrag',
-                  suffixText: '€'),
+                  suffixText: '€',
+                  helperText: '0, wenn es keinen gibt (BW, Bund)'),
               validator: _euroValidator,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 24),
+            Text('Private Krankenversicherung',
+                style: Theme.of(context).textTheme.titleMedium),
             TextFormField(
               controller: _pkvName,
               decoration:
-                  const InputDecoration(labelText: 'Private Krankenversicherung'),
+                  const InputDecoration(labelText: 'Name der Versicherung',
+                      hintText: 'z. B. Debeka'),
             ),
             TextFormField(
               key: const Key('profile-refund'),

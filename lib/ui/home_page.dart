@@ -42,7 +42,7 @@ class _HomePageState extends State<HomePage> {
         actions: [
           if (_tab < 2)
             IconButton(
-              tooltip: 'Bescheid scannen',
+              tooltip: 'Bescheid erfassen',
               icon: const Icon(Icons.document_scanner_outlined),
               onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
                   builder: (_) => const DecisionScanPage())),
@@ -130,11 +130,28 @@ class _Welcome extends StatelessWidget {
                   textAlign: TextAlign.center),
               const SizedBox(height: 12),
               const Text(
-                'Lege zuerst eine Person an: Bemessungssatz, '
-                'Kostendämpfungspauschale und die erwartete '
-                'Beitragsrückerstattung deiner PKV. Alle Daten bleiben '
-                'verschlüsselt auf diesem Gerät.',
+                'Behalte den Überblick über Arztrechnungen: was bei Beihilfe '
+                'und PKV eingereicht ist, was erstattet wurde und wann sich '
+                'das Einreichen lohnt.\n\n'
+                'Lege dazu zuerst eine Person an. Du brauchst nur deinen '
+                'Dienstherrn und die ungefähre Beitragsrückerstattung deiner '
+                'PKV, alles andere ist vorausgefüllt.',
                 textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.lock_outline,
+                      size: 16, color: theme.colorScheme.onSurfaceVariant),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      'Alle Daten bleiben verschlüsselt auf diesem Gerät.',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 24),
               FilledButton.icon(

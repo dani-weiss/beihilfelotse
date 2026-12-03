@@ -43,6 +43,109 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
   late final List<String> _attachments = [...?_orig?.attachments];
   bool _scanning = false;
 
+  /// Stand beim Öffnen, um ungespeicherte Änderungen zu erkennen.
+  late final String _initial = _signature();
+  bool _saved = false;
+
+  String _signature() => [
+        _provider.text,
+        _amount.text,
+        _note.text,
+        _foreign,
+        _currency.text,
+        _foreignAmount.text,
+        _rate.text,
+        _treatment,
+        _invoiceDate,
+        _paidOn,
+        _beihilfe.status,
+        _beihilfe.reimbursed,
+        _pkv.status,
+        _pkv.reimbursed,
+        _attachments.join(','),
+      ].join('|');
+
+  bool get _dirty => !_saved && _signature() != _initial;
+
+  bool _wasDirty = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _initial; // Ausgangsstand festhalten, bevor etwas geändert wird.
+    // Bei Texteingaben neu bauen, sobald sich "ungespeichert" ändert,
+    // damit die Zurück-Geste rechtzeitig nachfragt.
+    for (final c in [_provider, _amount, _note, _currency, _foreignAmount, _rate]) {
+      c.addListener(() {
+        if (_dirty != _wasDirty && mounted) setState(() {});
+      });
+    }
+  }
+
+  /// Fragt vor dem Verlassen, ob Änderungen verworfen werden sollen.
+  Future<void> _confirmDiscard() async {
+    final navigator = Navigator.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Änderungen verwerfen?'),
+        content: const Text('Die Rechnung ist noch nicht gespeichert.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Weiter bearbeiten')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Verwerfen')),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    // Neu angehängte Fotos wieder entfernen, sie gehören zu nichts.
+    final scanner = AppScope.read(context).scanner;
+    for (final f in _attachments) {
+      if (!(_orig?.attachments.contains(f) ?? false)) await scanner.delete(f);
+    }
+    _saved = true;
+    navigator.pop();
+  }
+
+  /// Hinweise bei unplausiblen Daten (blockieren nicht).
+  List<Widget> _dateWarnings() {
+    final warnings = [
+      if (_invoiceDate.isBefore(_treatment))
+        'Das Rechnungsdatum liegt vor dem Behandlungsdatum.',
+      if (_treatment.isAfter(_today()))
+        'Das Behandlungsdatum liegt in der Zukunft.',
+    ];
+    final color = Theme.of(context).colorScheme.error;
+    return [
+      for (final w in warnings)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Row(children: [
+            Icon(Icons.warning_amber, size: 16, color: color),
+            const SizedBox(width: 6),
+            Expanded(child: Text(w, style: TextStyle(color: color))),
+          ]),
+        ),
+    ];
+  }
+
+  /// Gibt es schon eine Rechnung mit gleichem Betrag und Behandlungstag?
+  Invoice? _possibleDuplicate(AppState state, Euro amount, String personId) {
+    for (final i in state.allInvoices) {
+      if (i.id == _orig?.id || i.personId != personId) continue;
+      if (i.amount == amount &&
+          i.treatmentDate.year == _treatment.year &&
+          i.treatmentDate.month == _treatment.month &&
+          i.treatmentDate.day == _treatment.day) {
+        return i;
+      }
+    }
+    return null;
+  }
+
   static DateTime _today() {
     final n = DateTime.now();
     return DateTime(n.year, n.month, n.day);
@@ -106,7 +209,7 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
       ));
     } catch (e) {
       messenger.showSnackBar(
-          SnackBar(content: Text('Scan fehlgeschlagen: $e')));
+          SnackBar(content: Text(friendlyScanError(e))));
     } finally {
       if (mounted) setState(() => _scanning = false);
     }
@@ -116,6 +219,30 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
     if (!_form.currentState!.validate()) return;
     final state = AppScope.read(context);
     final person = state.selectedProfile!;
+    final messenger = ScaffoldMessenger.of(context);
+    final duplicate = _possibleDuplicate(
+        state, _computedEuro!, _orig?.personId ?? person.id);
+    if (duplicate != null) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Schon erfasst?'),
+          content: Text('Es gibt bereits eine Rechnung über '
+              '${formatEuro(duplicate.amount)} vom '
+              '${formatDate(duplicate.treatmentDate)} '
+              '(${duplicate.provider}).'),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Abbrechen')),
+            FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Trotzdem speichern')),
+          ],
+        ),
+      );
+      if (ok != true || !mounted) return;
+    }
     final note = _note.text.trim();
     final invoice = Invoice(
       id: _orig?.id ?? AppState.newId(),
@@ -139,33 +266,36 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
     );
     final navigator = Navigator.of(context);
     await state.saveInvoice(invoice);
+    _saved = true;
+    messenger.showSnackBar(SnackBar(
+        content: Text(_orig == null
+            ? 'Rechnung gespeichert'
+            : 'Änderungen gespeichert')));
     navigator.pop();
   }
 
   Future<void> _delete() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Rechnung löschen?'),
-        content: const Text('Das lässt sich nicht rückgängig machen.'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Abbrechen')),
-          FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Löschen')),
-        ],
-      ),
-    );
-    if (ok != true || !mounted) return;
     final state = AppScope.read(context);
     final navigator = Navigator.of(context);
-    await state.deleteInvoice(_orig!.id);
-    for (final f in _orig.attachments) {
+    final messenger = ScaffoldMessenger.of(context);
+    final orig = _orig!;
+    await state.deleteInvoice(orig.id);
+    _saved = true;
+    navigator.pop();
+    // Rückgängig statt Rückfrage. Die Fotos werden erst gelöscht, wenn
+    // die Meldung ohne „Rückgängig“ verschwindet.
+    final controller = messenger.showSnackBar(SnackBar(
+      content: Text('Rechnung von ${orig.provider} gelöscht'),
+      action: SnackBarAction(
+        label: 'Rückgängig',
+        onPressed: () => state.saveInvoice(orig),
+      ),
+    ));
+    final reason = await controller.closed;
+    if (reason == SnackBarClosedReason.action) return;
+    for (final f in orig.attachments) {
       await state.scanner.delete(f);
     }
-    navigator.pop();
   }
 
   Widget _dateTile(String label, DateTime? value, ValueChanged<DateTime> onPick,
@@ -190,7 +320,13 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
     final profile = state.selectedProfile!;
     final euro = _computedEuro;
 
-    return Scaffold(
+    _wasDirty = _dirty;
+    return PopScope(
+      canPop: !_wasDirty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _confirmDiscard();
+      },
+      child: Scaffold(
       appBar: AppBar(
         title: Text(_orig == null ? 'Neue Rechnung' : 'Rechnung'),
         actions: [
@@ -248,16 +384,12 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
               key: const Key('invoice-provider'),
               controller: _provider,
               decoration: const InputDecoration(
-                  labelText: 'Arzt, Apotheke, Klinik …'),
-              validator: (v) =>
-                  (v ?? '').trim().isEmpty ? 'Bitte ausfüllen' : null,
+                  labelText: 'Arzt, Praxis oder Apotheke'),
+              textCapitalization: TextCapitalization.words,
+              validator: (v) => (v ?? '').trim().isEmpty
+                  ? 'Bitte eintragen, wer die Rechnung gestellt hat'
+                  : null,
             ),
-            _dateTile('Behandlungsdatum', _treatment, (d) {
-              final sameAsInvoice = _invoiceDate == _treatment;
-              _treatment = d;
-              if (sameAsInvoice) _invoiceDate = d;
-            }),
-            _dateTile('Rechnungsdatum', _invoiceDate, (d) => _invoiceDate = d),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Rechnung in Fremdwährung'),
@@ -275,7 +407,9 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
                 onChanged: (_) => setState(() {}),
                 validator: (v) {
                   final e = parseEuro(v ?? '');
-                  return e == null || !e.isPositive ? 'Betrag eingeben' : null;
+                  return e == null || !e.isPositive
+                      ? 'Betrag eingeben, z. B. 84,50'
+                      : null;
                 },
               )
             else ...[
@@ -286,6 +420,10 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
                     controller: _currency,
                     textCapitalization: TextCapitalization.characters,
                     decoration: const InputDecoration(labelText: 'Währung'),
+                    validator: (v) => RegExp(r'^[A-Za-z]{3}$')
+                            .hasMatch((v ?? '').trim())
+                        ? null
+                        : '3 Buchstaben',
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -297,7 +435,7 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
                     decoration: const InputDecoration(labelText: 'Betrag'),
                     onChanged: (_) => setState(() {}),
                     validator: (v) =>
-                        parseDecimal(v ?? '') == null ? 'Zahl' : null,
+                        parseDecimal(v ?? '') == null ? 'Betrag eingeben' : null,
                   ),
                 ),
               ]),
@@ -306,8 +444,8 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
                 decoration: const InputDecoration(
-                    labelText: 'Kurs (Einheiten pro Euro)',
-                    helperText: 'z. B. Botschaftskurs'),
+                    labelText: 'Kurs: Fremdwährung pro 1 €',
+                    helperText: 'z. B. Botschaftskurs, 1 € = 43,5 UYU'),
                 onChanged: (_) => setState(() {}),
                 validator: (v) {
                   final r = parseDecimal(v ?? '');
@@ -319,6 +457,13 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
                 child: Text(euro == null ? '= … €' : '= ${formatEuro(euro)}'),
               ),
             ],
+            _dateTile('Behandlungsdatum', _treatment, (d) {
+              final sameAsInvoice = _invoiceDate == _treatment;
+              _treatment = d;
+              if (sameAsInvoice) _invoiceDate = d;
+            }),
+            _dateTile('Rechnungsdatum', _invoiceDate, (d) => _invoiceDate = d),
+            ..._dateWarnings(),
             _dateTile('Bezahlt am', _paidOn, (d) => _paidOn = d,
                 clear: () => setState(() => _paidOn = null)),
             TextFormField(
@@ -350,6 +495,7 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
           ],
         ),
       ),
+    ),
     );
   }
 }
