@@ -11,6 +11,7 @@ class YearSummary {
     required this.profile,
     required this.year,
     required this.invoices,
+    required this.beihilfeInvoices,
   });
 
   factory YearSummary.of(
@@ -18,21 +19,38 @@ class YearSummary {
     int year,
     Iterable<Invoice> allInvoices,
   ) {
-    final list = allInvoices
-        .where((i) => i.personId == profile.id && i.year == year)
-        .toList(growable: false);
-    return YearSummary._(profile: profile, year: year, invoices: list);
+    final own = allInvoices.where((i) => i.personId == profile.id);
+    final byTreatment =
+        own.where((i) => i.year == year).toList(growable: false);
+    final byDeductibleYear = switch (profile.deductibleYearBasis) {
+      DeductibleYearBasis.treatmentYear => byTreatment,
+      DeductibleYearBasis.invoiceYear => own
+          .where((i) => i.invoiceDate.year == year)
+          .toList(growable: false),
+    };
+    return YearSummary._(
+      profile: profile,
+      year: year,
+      invoices: byTreatment,
+      beihilfeInvoices: byDeductibleYear,
+    );
   }
 
   final InsuranceProfile profile;
   final int year;
+  /// Rechnungen mit Behandlung in [year] (maßgeblich für PKV und BRE).
   final List<Invoice> invoices;
+
+  /// Rechnungen, die für die Kostendämpfungspauschale in [year] zählen.
+  /// Je nach Dienstherr nach Behandlungs- oder Rechnungsjahr.
+  final List<Invoice> beihilfeInvoices;
 
   /// Summe aller Rechnungen des Jahres.
   Euro get total => Euro.sum(invoices.map((i) => i.amount));
 
   Iterable<Invoice> _where(Payer payer, bool Function(Claim c) test) =>
-      invoices.where((i) => test(i.claimFor(payer)));
+      (payer == Payer.beihilfe ? beihilfeInvoices : invoices)
+          .where((i) => test(i.claimFor(payer)));
 
   Iterable<Invoice> openFor(Payer payer) =>
       _where(payer, (c) => c.status == ClaimStatus.open);

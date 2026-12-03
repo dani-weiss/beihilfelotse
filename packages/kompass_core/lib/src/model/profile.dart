@@ -26,6 +26,18 @@ class ClaimDeadline {
 
 enum DeadlineStart { invoiceDate, endOfYear }
 
+/// Welchem Kalenderjahr eine Rechnung für die Kostendämpfungspauschale
+/// zugerechnet wird.
+enum DeductibleYearBasis {
+  /// Jahr der Behandlung.
+  treatmentYear,
+
+  /// Jahr, in dem die Rechnung gestellt wurde (Baden-Württemberg:
+  /// "für jedes Kalenderjahr, in dem beihilfefähige Aufwendungen in Rechnung
+  /// gestellt sind").
+  invoiceYear,
+}
+
 /// Einstellungen einer Person (Daniel, Schwester, Kind, ...).
 /// Alle Werte sind bewusst konfigurierbar, weil sie je Dienstherr, Tarif
 /// und Lebenssituation verschieden sind.
@@ -38,6 +50,7 @@ class InsuranceProfile {
     this.beihilfeAnnualDeductible = Euro.zero,
     this.beihilfeMinimumClaim = Euro.zero,
     this.beihilfeDeadline = const ClaimDeadline.months(36),
+    this.deductibleYearBasis = DeductibleYearBasis.treatmentYear,
     this.pkvName = 'PKV',
     this.expectedPremiumRefund = Euro.zero,
     this.reminderLeadDays = 60,
@@ -45,6 +58,29 @@ class InsuranceProfile {
 
   final String id;
   final String name;
+
+  /// Voreinstellung für Beamte des Landes Baden-Württemberg (LBV):
+  /// Antragsfrist bis Ende des zweiten Kalenderjahres nach Rechnungsstellung,
+  /// Kostendämpfungspauschale je Jahr der Rechnungsstellung.
+  /// [deductible] hängt von der Besoldungsgruppe ab (z. B. 180 € für
+  /// A 13–A 14, R 1, W 1, H 1–H 2, aktive Beamte).
+  const InsuranceProfile.badenWuerttemberg({
+    required String id,
+    required String name,
+    int beihilfeRatePercent = 50,
+    Euro deductible = const Euro.cents(18000),
+    String pkvName = 'PKV',
+    Euro expectedPremiumRefund = Euro.zero,
+  }) : this(
+          id: id,
+          name: name,
+          beihilfeRatePercent: beihilfeRatePercent,
+          beihilfeAnnualDeductible: deductible,
+          beihilfeDeadline: const ClaimDeadline.calendarYears(2),
+          deductibleYearBasis: DeductibleYearBasis.invoiceYear,
+          pkvName: pkvName,
+          expectedPremiumRefund: expectedPremiumRefund,
+        );
 
   /// Bemessungssatz der Beihilfe, z. B. 50 oder 70.
   final int beihilfeRatePercent;
@@ -61,6 +97,8 @@ class InsuranceProfile {
   final Euro beihilfeMinimumClaim;
 
   final ClaimDeadline beihilfeDeadline;
+
+  final DeductibleYearBasis deductibleYearBasis;
 
   final String pkvName;
 

@@ -49,8 +49,11 @@ teilweise erstattet oder abgelehnt, plus der gekürzte Betrag.
 
 ## Bewusste Vereinfachungen (bitte prüfen)
 
-1. Die Pauschale wird pro **Behandlungsjahr** gerechnet. Manche Länder
-   rechnen sie pro Jahr der Antragstellung.
+1. Die Pauschale wird je nach Einstellung pro **Behandlungsjahr** oder pro
+   **Jahr der Rechnungsstellung** gerechnet. Baden-Württemberg nutzt das
+   Rechnungsjahr. Der Saldo eines Jahres kann deshalb Rechnungen aus zwei
+   Behandlungsjahren mischen, wenn eine Behandlung im Dezember erst im
+   Januar abgerechnet wird.
 2. Die BRE ist ein fester Betrag. Gestaffelte BRE (mehrere leistungsfreie
    Jahre in Folge) und der steuerliche Effekt sind noch nicht modelliert.
 3. Ob eine Einreichung nur bei der Beihilfe die BRE gefährdet, hängt vom
@@ -59,11 +62,25 @@ teilweise erstattet oder abgelehnt, plus der gekürzte Betrag.
 5. Fremdwährung: Der Euro-Betrag wird mit dem eingegebenen Kurs umgerechnet
    (z. B. Botschaftskurs) und dann fest gespeichert.
 
-## Offene Fragen an Daniel
+## Baden-Württemberg (Daniels Dienstherr, LBV)
 
-- Welcher Dienstherr (Bund oder welches Land)? Davon hängen Frist,
-  Pauschale und Mindestbetrag ab. Die 180 € passen zu keiner der
-  recherchierten Landesregeln exakt.
+Voreinstellung `InsuranceProfile.badenWuerttemberg`:
+
+- **Kostendämpfungspauschale** je Kalenderjahr, in dem Aufwendungen „in
+  Rechnung gestellt sind“, gestaffelt nach Besoldungsgruppe. 180 € gelten
+  für aktive Beamte in A 13–A 14, R 1, W 1, H 1–H 2 (Versorgungsempfänger
+  140 €). Laut LBV-FAQ zur BVO-Novelle (in Kraft seit 1.1.2026) bleibt die
+  Pauschale bestehen. Das BVerwG hatte 2024 die alte Staffelung mangels
+  gesetzlicher Grundlage für unwirksam erklärt (5 C 5.22). Ob und wie das
+  Land das neu geregelt hat, ist noch nicht bestätigt.
+- **Antragsfrist:** Beihilfe nur, wenn sie vor Ablauf der beiden
+  Kalenderjahre beantragt wird, die auf das Jahr des Entstehens der
+  Aufwendungen oder der ersten Ausstellung der Rechnung folgen.
+- **Mindestbetrag:** keiner gefunden.
+- **Auslandsrechnungen:** Die neue BVO hat eigene Paragrafen (§§ 57–59),
+  die Umrechnungsregel ist noch nicht geprüft.
+
+## Offene Fragen an Daniel
 - Gilt die BRE bei der Debeka pro Person oder pro Vertrag?
 
 ## Datenmodell
@@ -79,6 +96,11 @@ teilweise erstattet oder abgelehnt, plus der gekürzte Betrag.
 - `Euro`: Beträge in ganzen Cent.
 
 ## Quellen
+
+- LBV BW, FAQ zur BVO-Novelle: https://lbv.landbw.de/documents/d/guest/2_faq-bvo-novelle-internet
+- Neue BVO BW, GBl. 2025 Nr. 104: https://lbv.landbw.de/documents/d/guest/2_gbl-_2025_nr-_104_vom_31-10-2025-signed
+- BVerwG, PM 11/2024 zur Kostendämpfungspauschale BW: https://www.bverwg.de/de/pm/2024/11
+- Haufe, Tabelle der Pauschalen BW: https://www.haufe.de/oeffentlicher-dienst/personal-tarifrecht/unwirksamkeit-beihilferechtliche-kostendaempfungspauschale_144_619442.html
 
 - § 54 BBhV (Antragsfrist Bund): https://www.gesetze-im-internet.de/bbhv/__54.html
 - Übersicht Beihilfe nach Ländern (Maklerseite, Stand Juni 2026, Werte vor

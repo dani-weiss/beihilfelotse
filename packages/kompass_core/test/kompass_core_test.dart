@@ -237,4 +237,38 @@ void main() {
       expect(decision.totalReimbursed, const Euro.cents(8000));
     });
   });
+
+  group('Baden-Württemberg', () {
+    const bw = InsuranceProfile.badenWuerttemberg(
+      id: 'daniel',
+      name: 'Daniel',
+      expectedPremiumRefund: Euro.cents(61500),
+    );
+
+    test('Frist endet mit dem zweiten Kalenderjahr nach Rechnungsstellung', () {
+      expect(bw.beihilfeDeadline.deadlineFor(DateTime(2027, 1, 10)),
+          DateTime(2029, 12, 31));
+    });
+
+    test('Pauschale zählt nach Jahr der Rechnungsstellung', () {
+      final dez = Invoice(
+        id: 'dez',
+        personId: 'daniel',
+        treatmentDate: DateTime(2026, 12, 20),
+        invoiceDate: DateTime(2027, 1, 10),
+        provider: 'Praxis',
+        amount: const Euro.cents(50000),
+      );
+      final s2026 = YearSummary.of(bw, 2026, [dez]);
+      final s2027 = YearSummary.of(bw, 2027, [dez]);
+
+      // PKV/BRE: Behandlungsjahr 2026.
+      expect(s2026.total, const Euro.cents(50000));
+      expect(s2027.total, Euro.zero);
+
+      // Beihilfe: Rechnungsjahr 2027, 250 € - 180 € Pauschale.
+      expect(s2026.beihilfeExpectedTotal, Euro.zero);
+      expect(s2027.beihilfeExpectedTotal, const Euro.cents(7000));
+    });
+  });
 }
