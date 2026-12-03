@@ -192,7 +192,7 @@ List<PlannedReminder> planReminders({
           '$who: $why. Einreichen bringt etwa ${r.expectedGain}.',
         );
       } else if (r.action == RecommendedAction.wait &&
-          p.expectedPremiumRefund.isPositive) {
+          s.premiumRefund.isPositive) {
         add(
           ReminderKind.pkvYearEnd,
           p,
@@ -201,7 +201,7 @@ List<PlannedReminder> planReminders({
           '${p.pkvName}: Jahr $y abschließen',
           '$who: Offene Rechnungen von $y (${p.pkvName}-Anteil '
               '${s.pkvShareNotSubmitted}) liegen unter der '
-              'Beitragsrückerstattung von ${p.expectedPremiumRefund}. '
+              'Beitragsrückerstattung von ${s.premiumRefund}. '
               'Zurückhalten oder doch einreichen?',
         );
       }

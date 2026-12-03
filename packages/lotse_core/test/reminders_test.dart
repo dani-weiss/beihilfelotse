@@ -118,4 +118,29 @@ void main() {
     expect(back.reminderLeadDays, 30);
     expect(profileFromJson(profileToJson(bw)).remindersEnabled, isTrue);
   });
+
+  test('BRE je Jahr: eigener Wert, sonst Standard', () {
+    final p = bw.withPremiumRefundFor(2026, const Euro.cents(40000));
+    expect(p.premiumRefundFor(2026), const Euro.cents(40000));
+    expect(p.premiumRefundFor(2025), const Euro.cents(61500));
+    expect(p.withPremiumRefundFor(2026, null).premiumRefundByYear, isEmpty);
+
+    // 500 € PKV-Anteil: über der BRE 2026 (400 €), unter dem Standard.
+    final invoices = [inv('a', 1000, DateTime(2026, 7, 1))];
+    final s = YearSummary.of(p, 2026, invoices);
+    expect(s.premiumRefund, const Euro.cents(40000));
+    expect(s.pkvSubmissionPaysOff, isTrue);
+    final r = recommendPkv(s, today: DateTime(2026, 8, 1));
+    expect(r.reason, RecommendationReason.exceedsPremiumRefund);
+    expect(r.premiumRefund, const Euro.cents(40000));
+    expect(
+        planReminders(profiles: [p], invoices: invoices, now: DateTime(2026, 8, 1))
+            .map((x) => x.kind),
+        contains(ReminderKind.pkvSubmit));
+    expect(
+        YearSummary.of(bw, 2026, invoices).pkvSubmissionPaysOff, isFalse);
+
+    final back = profileFromJson(profileToJson(p));
+    expect(back.premiumRefundByYear, {2026: const Euro.cents(40000)});
+  });
 }

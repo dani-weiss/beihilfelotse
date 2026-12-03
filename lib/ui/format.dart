@@ -68,13 +68,13 @@ String recommendationText(Recommendation r, InsuranceProfile profile) {
           'Rest bei $who einreichen: etwa $gain.',
     RecommendationReason.exceedsPremiumRefund =>
       'Einreichen bei $who lohnt sich: $gain sind mehr als die '
-          'Beitragsrückerstattung von ${formatEuro(profile.expectedPremiumRefund)}.',
+          'Beitragsrückerstattung von ${formatEuro(r.premiumRefund ?? profile.expectedPremiumRefund)}.',
     RecommendationReason.belowPremiumRefundYearOpen =>
       'Bei $who noch sammeln: $gain liegen unter der '
-          'Beitragsrückerstattung von ${formatEuro(profile.expectedPremiumRefund)}.',
+          'Beitragsrückerstattung von ${formatEuro(r.premiumRefund ?? profile.expectedPremiumRefund)}.',
     RecommendationReason.belowPremiumRefundYearClosed =>
       'Nicht bei $who einreichen: Die Beitragsrückerstattung '
-          '(${formatEuro(profile.expectedPremiumRefund)}) ist mehr wert als $gain.',
+          '(${formatEuro(r.premiumRefund ?? profile.expectedPremiumRefund)}) ist mehr wert als $gain.',
   };
 }
 

@@ -101,7 +101,8 @@ vorhält.
    Rechnungsjahr. Der Saldo eines Jahres kann deshalb Rechnungen aus zwei
    Behandlungsjahren mischen, wenn eine Behandlung im Dezember erst im
    Januar abgerechnet wird.
-2. Die BRE ist ein fester Betrag. Gestaffelte BRE (mehrere leistungsfreie
+2. Die BRE ist ein Betrag pro Jahr (Standardwert, je Jahr in der Übersicht
+   änderbar). Gestaffelte BRE (mehrere leistungsfreie
    Jahre in Folge) und der steuerliche Effekt sind noch nicht modelliert.
 3. Ob eine Einreichung nur bei der Beihilfe die BRE gefährdet, hängt vom
    Tarif ab. Die App nimmt an: nein.

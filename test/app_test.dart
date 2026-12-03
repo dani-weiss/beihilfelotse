@@ -100,6 +100,28 @@ void main() {
     expect(find.textContaining('Bei Debeka noch sammeln'), findsOneWidget);
   });
 
+  testWidgets('BRE für ein Jahr ändern', (tester) async {
+    final repo = InMemoryRepository(
+      profiles: [daniel],
+      invoices: [for (var n = 1; n <= 12; n++) inv('$n', 20)],
+    );
+    await pumpApp(tester, repo);
+    expect(find.text('375,00 €'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('edit-refund-year')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('refund-year-input')), '700');
+    await tester.tap(find.byKey(const Key('refund-year-save')));
+    await tester.pumpAndSettle();
+
+    // Saldo jetzt mit 700 € BRE für 2026.
+    expect(find.text('460,00 €'), findsOneWidget);
+    expect(find.text('BRE 2026 ändern'), findsOneWidget);
+    final saved = (await repo.loadProfiles()).single;
+    expect(saved.premiumRefundByYear, {2026: const Euro.cents(70000)});
+    expect(saved.expectedPremiumRefund, const Euro.cents(61500));
+  });
+
   testWidgets('Rechnung erfassen', (tester) async {
     final repo = InMemoryRepository(profiles: [daniel]);
     await pumpApp(tester, repo);

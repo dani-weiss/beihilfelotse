@@ -34,6 +34,7 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
   late _Dienstherr _dienstherr = _detect(widget.profile);
   late bool _reminders = widget.profile?.remindersEnabled ?? true;
   late int _leadDays = widget.profile?.reminderLeadDays ?? 60;
+  late Map<int, Euro> _refundByYear = {...?widget.profile?.premiumRefundByYear};
 
   static _Dienstherr _detect(InsuranceProfile? p) {
     if (p == null) return _Dienstherr.badenWuerttemberg;
@@ -88,6 +89,7 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
       deductibleYearBasis: basis,
       pkvName: _pkvName.text.trim().isEmpty ? 'PKV' : _pkvName.text.trim(),
       expectedPremiumRefund: parseEuro(_refund.text)!,
+      premiumRefundByYear: _refundByYear,
       reminderLeadDays: _leadDays,
       remindersEnabled: _reminders,
     );
@@ -194,11 +196,31 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
               decoration: const InputDecoration(
-                  labelText: 'Erwartete Beitragsrückerstattung',
+                  labelText: 'Beitragsrückerstattung (Standard)',
                   suffixText: '€',
-                  helperText: 'Was die PKV zahlt, wenn du nichts einreichst'),
+                  helperText: 'Was die PKV zahlt, wenn du nichts einreichst. '
+                      'Gilt für Jahre ohne eigenen Wert.',
+                  helperMaxLines: 2),
               validator: _euroValidator,
             ),
+            if (_refundByYear.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final e in (_refundByYear.entries.toList()
+                    ..sort((a, b) => b.key.compareTo(a.key))))
+                    InputChip(
+                      label: Text('${e.key}: ${formatEuro(e.value)}'),
+                      onDeleted: () => setState(() => _refundByYear =
+                          {..._refundByYear}..remove(e.key)),
+                    ),
+                ],
+              ),
+              Text('BRE je Jahr. Ändern in der Übersicht beim '
+                  'PKV-Vergleich.',
+                  style: Theme.of(context).textTheme.bodySmall),
+            ],
             const SizedBox(height: 16),
             SwitchListTile(
               key: const Key('profile-reminders'),

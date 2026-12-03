@@ -39,6 +39,7 @@ class Recommendation {
     required this.reason,
     this.expectedGain = Euro.zero,
     this.deadline,
+    this.premiumRefund,
   });
 
   final Payer payer;
@@ -50,6 +51,9 @@ class Recommendation {
 
   /// Frühester Fristablauf der offenen Rechnungen (nur Beihilfe).
   final DateTime? deadline;
+
+  /// Beitragsrückerstattung des Jahres (nur PKV).
+  final Euro? premiumRefund;
 }
 
 /// Empfehlung für die Beihilfe.
@@ -113,7 +117,13 @@ Recommendation recommendPkv(YearSummary s, {required DateTime today}) {
   final gain = s.pkvShareNotSubmitted;
 
   Recommendation r(RecommendedAction a, RecommendationReason why) =>
-      Recommendation(payer: Payer.pkv, action: a, reason: why, expectedGain: gain);
+      Recommendation(
+        payer: Payer.pkv,
+        action: a,
+        reason: why,
+        expectedGain: gain,
+        premiumRefund: s.premiumRefund,
+      );
 
   if (s.premiumRefundAlreadyLost) {
     return r(RecommendedAction.submit,
