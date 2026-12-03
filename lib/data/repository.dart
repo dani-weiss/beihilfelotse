@@ -11,6 +11,9 @@ abstract class Repository {
   Future<void> saveInvoice(Invoice invoice);
   Future<void> deleteInvoice(String id);
 
+  Future<List<ReimbursementDecision>> loadDecisions();
+  Future<void> saveDecision(ReimbursementDecision decision);
+
   /// Ersetzt alle Daten (Wiederherstellung aus einer Sicherung).
   Future<void> replaceAll(Backup backup);
 }
@@ -24,6 +27,15 @@ class InMemoryRepository implements Repository {
 
   final Map<String, InsuranceProfile> _profiles;
   final Map<String, Invoice> _invoices;
+  final Map<String, ReimbursementDecision> _decisions = {};
+
+  @override
+  Future<List<ReimbursementDecision>> loadDecisions() async =>
+      _decisions.values.toList();
+
+  @override
+  Future<void> saveDecision(ReimbursementDecision decision) async =>
+      _decisions[decision.id] = decision;
 
   @override
   Future<List<InsuranceProfile>> loadProfiles() async =>
@@ -57,5 +69,8 @@ class InMemoryRepository implements Repository {
     _invoices
       ..clear()
       ..addEntries(backup.invoices.map((i) => MapEntry(i.id, i)));
+    _decisions
+      ..clear()
+      ..addEntries(backup.decisions.map((d) => MapEntry(d.id, d)));
   }
 }

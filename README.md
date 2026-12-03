@@ -7,31 +7,33 @@ Beitragsrückerstattung? Alle Daten bleiben lokal auf dem Gerät.
 
 ## Aufbau
 
-- `packages/lotse_core/`: Datenmodell und Rechenlogik, reines Dart mit Tests.
+- Flutter-App im Wurzelverzeichnis (`lib/`, `test/`, `android/`, `ios/`), App-ID `de.beihilfelotse`.
+- `packages/lotse_core/`: Datenmodell und Rechenlogik, reines Dart mit eigenen Tests.
 - `docs/fachkonzept.md`: Regeln, Annahmen, offene Fragen.
-- `app/`: die Flutter-App.
 
 ## Plan
 
 1. Fachlogik und Datenmodell ✔
-2. App-Grundgerüst: manuelle Erfassung, verschlüsselte lokale DB, Dashboard
-3. Fotografieren und On-Device-Texterkennung für Rechnungen und Bescheide
+2. App-Grundgerüst: manuelle Erfassung, verschlüsselte lokale DB, Dashboard ✔
+3. Fotografieren und On-Device-Texterkennung für Rechnungen und Bescheide ✔
 4. Erinnerungen, Test über TestFlight und Play Internal Testing
 
-## App einrichten
+## App starten
 
-Die Plattformordner werden einmalig erzeugt (App-ID `de.beihilfelotse`):
+Flutter-Version ist in `.fvmrc` festgelegt (3.50.1):
 
 ```sh
-cd app
-flutter create --platforms=android,ios --org de --project-name beihilfelotse .
-flutter run
+fvm install
+fvm flutter pub get
+fvm flutter run
 ```
 
 ## Tests
 
 ```sh
+fvm flutter test
+
 cd packages/lotse_core
-dart pub get
-dart test
+fvm dart pub get
+fvm dart test
 ```

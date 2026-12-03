@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:lotse_core/lotse_core.dart';
 
+import '../scan/scanner.dart';
 import '../state/app_state.dart';
+import 'attachment_strip.dart';
 import 'format.dart';
 
 class InvoiceFormPage extends StatefulWidget {
@@ -38,6 +40,8 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
   late DateTime? _paidOn = _orig?.paidOn;
   late Claim _beihilfe = _orig?.beihilfe ?? const Claim();
   late Claim _pkv = _orig?.pkv ?? const Claim();
+  late final List<String> _attachments = [...?_orig?.attachments];
+  bool _scanning = false;
 
   static DateTime _today() {
     final n = DateTime.now();
@@ -67,6 +71,47 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
         lastDate: DateTime(2100),
       );
 
+  Future<void> _scan(ScanSource source) async {
+    final state = AppScope.read(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _scanning = true);
+    try {
+      final result = await state.scanner.scan(source);
+      if (result == null || !mounted) return;
+      final draft = parseInvoiceText(result.rows);
+      setState(() {
+        _attachments.add(result.fileName);
+        if (draft.provider != null) _provider.text = draft.provider!;
+        if (draft.treatmentDate != null) _treatment = draft.treatmentDate!;
+        if (draft.invoiceDate != null) {
+          _invoiceDate = draft.invoiceDate!;
+        } else if (draft.treatmentDate != null) {
+          _invoiceDate = draft.treatmentDate!;
+        }
+        if (draft.amount != null) {
+          if (draft.isForeign) {
+            _foreign = true;
+            _currency.text = draft.currency!;
+            _foreignAmount.text = euroInput(draft.amount!);
+          } else {
+            _foreign = false;
+            _amount.text = euroInput(draft.amount!);
+          }
+        }
+      });
+      messenger.showSnackBar(SnackBar(
+        content: Text(draft.isEmpty
+            ? 'Nichts erkannt. Das Foto ist trotzdem angehängt.'
+            : 'Erkannte Werte eingetragen. Bitte prüfen.'),
+      ));
+    } catch (e) {
+      messenger.showSnackBar(
+          SnackBar(content: Text('Scan fehlgeschlagen: $e')));
+    } finally {
+      if (mounted) setState(() => _scanning = false);
+    }
+  }
+
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     final state = AppScope.read(context);
@@ -90,6 +135,7 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
       note: note.isEmpty ? null : note,
       beihilfe: _beihilfe,
       pkv: _pkv,
+      attachments: List.unmodifiable(_attachments),
     );
     final navigator = Navigator.of(context);
     await state.saveInvoice(invoice);
@@ -116,6 +162,9 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
     final state = AppScope.read(context);
     final navigator = Navigator.of(context);
     await state.deleteInvoice(_orig!.id);
+    for (final f in _orig.attachments) {
+      await state.scanner.delete(f);
+    }
     navigator.pop();
   }
 
@@ -157,6 +206,44 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            FilledButton.tonalIcon(
+              key: const Key('scan-camera'),
+              onPressed: _scanning ? null : () => _scan(ScanSource.camera),
+              icon: const Icon(Icons.photo_camera_outlined),
+              label: const Text('Fotografieren'),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed:
+                        _scanning ? null : () => _scan(ScanSource.gallery),
+                    icon: const Icon(Icons.photo_library_outlined),
+                    label: const Text('Aus Galerie'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    key: const Key('scan-file'),
+                    onPressed: _scanning ? null : () => _scan(ScanSource.file),
+                    icon: const Icon(Icons.attach_file),
+                    label: const Text('Datei / PDF'),
+                  ),
+                ),
+              ],
+            ),
+            if (_scanning)
+              const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: LinearProgressIndicator(),
+              ),
+            AttachmentStrip(
+              fileNames: _attachments,
+              onRemove: (f) => setState(() => _attachments.remove(f)),
+            ),
+            const SizedBox(height: 8),
             TextFormField(
               key: const Key('invoice-provider'),
               controller: _provider,

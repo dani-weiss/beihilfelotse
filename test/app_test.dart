@@ -1,0 +1,228 @@
+import 'dart:io';
+
+import 'package:beihilfelotse/data/repository.dart';
+import 'package:beihilfelotse/main.dart';
+import 'package:beihilfelotse/scan/scanner.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lotse_core/lotse_core.dart';
+
+const daniel = InsuranceProfile.badenWuerttemberg(
+  id: 'daniel',
+  name: 'Daniel',
+  expectedPremiumRefund: Euro.cents(61500),
+  pkvName: 'Debeka',
+);
+
+Invoice inv(String id, int euros, {Claim beihilfe = const Claim()}) => Invoice(
+      id: id,
+      personId: 'daniel',
+      treatmentDate: DateTime(2026, 7, 14),
+      invoiceDate: DateTime(2026, 7, 14),
+      provider: 'Praxis $id',
+      amount: Euro.cents(euros * 100),
+      beihilfe: beihilfe,
+    );
+
+/// Liefert vorbereiteten Text statt Kamera und ML Kit.
+class FakeScanner implements TextScanner {
+  FakeScanner([this.pages = const []]);
+
+  final List<List<String>> pages;
+  final sources = <ScanSource>[];
+  int _n = 0;
+
+  @override
+  Future<ScanResult?> scan(ScanSource source) async {
+    sources.add(source);
+    if (_n >= pages.length) return null;
+    final lines = pages[_n++];
+    return ScanResult(
+      fileName: source == ScanSource.file ? 'datei$_n.pdf' : 'foto$_n.jpg',
+      lines: [for (final l in lines) OcrLine(l)],
+    );
+  }
+
+  @override
+  Future<File> fileFor(String fileName) async => File('/gibt-es-nicht/$fileName');
+
+  @override
+  Future<void> delete(String fileName) async {}
+}
+
+Future<void> pumpApp(WidgetTester tester, Repository repo,
+    {TextScanner? scanner}) async {
+  tester.view.physicalSize = const Size(1200, 4000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(BeihilfeLotseApp(
+    repository: repo,
+    scanner: scanner ?? FakeScanner(),
+    clock: () => DateTime(2026, 12, 3),
+  ));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('Ohne Personen: Willkommen, Person anlegen', (tester) async {
+    await pumpApp(tester, InMemoryRepository());
+    expect(find.text('Willkommen beim Beihilfelotsen'), findsOneWidget);
+
+    await tester.tap(find.text('Person anlegen'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('profile-name')), 'Daniel');
+    await tester.enterText(find.byKey(const Key('profile-refund')), '615');
+    await tester.tap(find.byKey(const Key('profile-save')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Behandlungsjahr'), findsOneWidget);
+  });
+
+  testWidgets('Dashboard rechnet wie die Excel-Liste', (tester) async {
+    await pumpApp(
+      tester,
+      InMemoryRepository(
+        profiles: [daniel],
+        invoices: [
+          inv('1', 20,
+              beihilfe: const Claim(status: ClaimStatus.submitted)),
+          for (var n = 2; n <= 12; n++) inv('$n', 20),
+        ],
+      ),
+    );
+
+    expect(find.text('240,00 €'), findsOneWidget);
+    // Saldo: 615 € Rückerstattung - 240 € Rechnungen.
+    expect(find.text('375,00 €'), findsOneWidget);
+    expect(find.textContaining('Kostendämpfungspauschale'), findsWidgets);
+    expect(find.textContaining('Bei Debeka noch sammeln'), findsOneWidget);
+  });
+
+  testWidgets('Rechnung erfassen', (tester) async {
+    final repo = InMemoryRepository(profiles: [daniel]);
+    await pumpApp(tester, repo);
+
+    await tester.tap(find.byIcon(Icons.receipt_long_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('Keine Rechnungen'), findsOneWidget);
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byKey(const Key('invoice-provider')), 'Dr. Muster');
+    await tester.enterText(find.byKey(const Key('invoice-amount')), '123,45');
+    await tester.tap(find.byKey(const Key('invoice-save')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dr. Muster'), findsOneWidget);
+    expect(find.text('123,45 €'), findsOneWidget);
+    final saved = await repo.loadInvoices();
+    expect(saved.single.amount, const Euro.cents(12345));
+    expect(saved.single.personId, 'daniel');
+  });
+
+  testWidgets('Rechnung fotografieren füllt die Felder', (tester) async {
+    final repo = InMemoryRepository(profiles: [daniel]);
+    await pumpApp(tester, repo,
+        scanner: FakeScanner([
+          [
+            'Dr. med. Anna Beispiel',
+            'Rechnungsdatum: 22.07.2026',
+            '14.07.2026  Beratung  2,3  10,72',
+            'Rechnungsbetrag  21,44 €',
+          ],
+        ]));
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('scan-camera')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dr. med. Anna Beispiel'), findsOneWidget);
+    expect(find.text('21,44'), findsOneWidget);
+    expect(find.text('14.07.2026'), findsOneWidget);
+    expect(find.text('22.07.2026'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('invoice-save')));
+    await tester.pumpAndSettle();
+    final saved = (await repo.loadInvoices()).single;
+    expect(saved.amount, const Euro.cents(2144));
+    expect(saved.treatmentDate, DateTime(2026, 7, 14));
+    expect(saved.attachments, ['foto1.jpg']);
+  });
+
+  testWidgets('Rechnung als Datei (PDF) wählen', (tester) async {
+    final repo = InMemoryRepository(profiles: [daniel]);
+    final scanner = FakeScanner([
+      [
+        'Praxis Dr. Beispiel',
+        'Rechnungsdatum: 02.11.2026',
+        'Behandlungsdatum: 28.10.2026',
+        'Rechnungsbetrag  87,30 €',
+      ],
+    ]);
+    await pumpApp(tester, repo, scanner: scanner);
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('scan-file')));
+    await tester.pumpAndSettle();
+
+    expect(scanner.sources, [ScanSource.file]);
+    expect(find.text('87,30'), findsOneWidget);
+    expect(find.byIcon(Icons.picture_as_pdf_outlined), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('invoice-save')));
+    await tester.pumpAndSettle();
+    final saved = (await repo.loadInvoices()).single;
+    expect(saved.amount, const Euro.cents(8730));
+    expect(saved.invoiceDate, DateTime(2026, 11, 2));
+    expect(saved.attachments, ['datei1.pdf']);
+  });
+
+  testWidgets('Bescheid scannen überträgt Erstattungen', (tester) async {
+    const submitted = Claim(status: ClaimStatus.submitted);
+    Invoice sub(String id, int cents, DateTime d) => Invoice(
+          id: id,
+          personId: 'daniel',
+          treatmentDate: d,
+          invoiceDate: d,
+          provider: 'Praxis $id',
+          amount: Euro.cents(cents),
+          beihilfe: submitted,
+        );
+    final repo = InMemoryRepository(profiles: [
+      daniel
+    ], invoices: [
+      sub('a', 2144, DateTime(2026, 7, 14)),
+      sub('b', 12000, DateTime(2026, 7, 22)),
+    ]);
+    await pumpApp(tester, repo,
+        scanner: FakeScanner([
+          [
+            'Landesamt für Besoldung und Versorgung',
+            'Beihilfebescheid',
+            'Datum: 15.09.2026',
+            '1  14.07.2026  21,44  21,44  10,72',
+            '2  22.07.2026  120,00  90,00  45,00',
+          ],
+        ]));
+
+    await tester.tap(find.byTooltip('Bescheid scannen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fotografieren'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Bescheid vom 15.09.2026'), findsOneWidget);
+    expect(find.textContaining('Gekürzt um 15,00 €'), findsOneWidget);
+
+    await tester.tap(find.text('Übernehmen'));
+    await tester.pumpAndSettle();
+
+    final byId = {for (final i in await repo.loadInvoices()) i.id: i};
+    expect(byId['a']!.beihilfe.status, ClaimStatus.reimbursed);
+    expect(byId['b']!.beihilfe.status, ClaimStatus.partiallyReimbursed);
+    expect(byId['b']!.beihilfe.reimbursed, const Euro.cents(4500));
+    expect((await repo.loadDecisions()).single.attachments, ['foto1.jpg']);
+  });
+}

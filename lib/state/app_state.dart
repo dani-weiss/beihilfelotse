@@ -4,19 +4,24 @@ import 'package:flutter/widgets.dart';
 import 'package:lotse_core/lotse_core.dart';
 
 import '../data/repository.dart';
+import '../scan/scanner.dart';
 
 /// Zentraler App-Zustand. Hält alle Personen und Rechnungen im Speicher
 /// (es sind wenige hundert Datensätze) und schreibt Änderungen sofort in
 /// das [Repository].
 class AppState extends ChangeNotifier {
-  AppState(this._repo, {DateTime Function()? clock})
+  AppState(this._repo, {required this.scanner, DateTime Function()? clock})
       : _clock = clock ?? DateTime.now;
 
   final Repository _repo;
+
+  /// Kamera und Texterkennung (in Tests ersetzt).
+  final TextScanner scanner;
   final DateTime Function() _clock;
 
   List<InsuranceProfile> _profiles = [];
   List<Invoice> _invoices = [];
+  List<ReimbursementDecision> _decisions = [];
   String? _selectedPersonId;
   late int _selectedYear = _clock().year;
   bool _loaded = false;
@@ -58,6 +63,7 @@ class AppState extends ChangeNotifier {
   Future<void> load() async {
     _profiles = await _repo.loadProfiles();
     _invoices = await _repo.loadInvoices();
+    _decisions = await _repo.loadDecisions();
     _loaded = true;
     notifyListeners();
   }
@@ -135,7 +141,34 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Backup exportBackup() => Backup(profiles: _profiles, invoices: _invoices);
+  List<ReimbursementDecision> get decisions => List.unmodifiable(_decisions);
+
+  /// Speichert einen Bescheid und überträgt die Erstattungen auf die
+  /// Rechnungen. Gibt die Ergebnisse je Rechnung zurück.
+  Future<List<DecisionOutcome>> applyAndSaveDecision(
+      ReimbursementDecision decision) async {
+    final profile = selectedProfile;
+    if (profile == null) return const [];
+    final outcomes = applyDecision(
+      decision: decision,
+      invoices: _invoices,
+      profile: profile,
+    );
+    await _repo.saveDecision(decision);
+    for (final o in outcomes) {
+      await _repo.saveInvoice(o.invoice);
+    }
+    _decisions = [..._decisions.where((d) => d.id != decision.id), decision];
+    _invoices = await _repo.loadInvoices();
+    notifyListeners();
+    return outcomes;
+  }
+
+  Backup exportBackup() => Backup(
+        profiles: _profiles,
+        invoices: _invoices,
+        decisions: _decisions,
+      );
 
   Future<void> restoreBackup(Backup backup) async {
     await _repo.replaceAll(backup);

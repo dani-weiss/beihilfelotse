@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../state/app_state.dart';
 import 'dashboard_page.dart';
+import 'decision_scan_page.dart';
 import 'invoice_form_page.dart';
 import 'invoice_list_page.dart';
 import 'profile_form_page.dart';
@@ -38,7 +39,16 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(titles[_tab]),
-        actions: [if (_tab < 2) const _PersonSwitcher()],
+        actions: [
+          if (_tab < 2)
+            IconButton(
+              tooltip: 'Bescheid scannen',
+              icon: const Icon(Icons.document_scanner_outlined),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => const DecisionScanPage())),
+            ),
+          if (_tab < 2) const _PersonSwitcher(),
+        ],
       ),
       body: pages[_tab],
       floatingActionButton: _tab < 2

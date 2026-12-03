@@ -3,23 +3,26 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'data/repository.dart';
 import 'data/sqlcipher_repository.dart';
+import 'scan/scanner.dart';
 import 'state/app_state.dart';
 import 'ui/home_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final repo = await SqlCipherRepository.open();
-  runApp(BeihilfeLotseApp(repository: repo));
+  runApp(BeihilfeLotseApp(repository: repo, scanner: MlKitTextScanner()));
 }
 
 class BeihilfeLotseApp extends StatefulWidget {
   const BeihilfeLotseApp({
     super.key,
     required this.repository,
+    required this.scanner,
     this.clock,
   });
 
   final Repository repository;
+  final TextScanner scanner;
   final DateTime Function()? clock;
 
   @override
@@ -27,7 +30,11 @@ class BeihilfeLotseApp extends StatefulWidget {
 }
 
 class _BeihilfeLotseAppState extends State<BeihilfeLotseApp> {
-  late final AppState _state = AppState(widget.repository, clock: widget.clock)
+  late final AppState _state = AppState(
+    widget.repository,
+    scanner: widget.scanner,
+    clock: widget.clock,
+  )
     ..load();
 
   @override

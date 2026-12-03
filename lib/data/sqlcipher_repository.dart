@@ -35,8 +35,12 @@ class SqlCipherRepository implements Repository {
     final db = await openDatabase(
       path,
       password: key,
-      version: 1,
+      version: 2,
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) await _createDecisions(db);
+      },
       onCreate: (db, version) async {
+        await _createDecisions(db);
         await db.execute('''
           CREATE TABLE profiles (
             id TEXT PRIMARY KEY,
@@ -55,6 +59,25 @@ class SqlCipherRepository implements Repository {
     );
     return SqlCipherRepository._(db);
   }
+
+  static Future<void> _createDecisions(Database db) => db.execute('''
+        CREATE TABLE decisions (
+          id TEXT PRIMARY KEY,
+          json TEXT NOT NULL
+        )''');
+
+  @override
+  Future<List<ReimbursementDecision>> loadDecisions() async {
+    final rows = await _db.query('decisions', columns: ['json']);
+    return [for (final r in rows) decisionFromJson(_decode(r['json']))];
+  }
+
+  @override
+  Future<void> saveDecision(ReimbursementDecision decision) => _db.insert(
+        'decisions',
+        {'id': decision.id, 'json': jsonEncode(decisionToJson(decision))},
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
 
   Map<String, Object?> _decode(Object? text) =>
       jsonDecode(text as String) as Map<String, Object?>;
@@ -110,12 +133,17 @@ class SqlCipherRepository implements Repository {
   Future<void> replaceAll(Backup backup) => _db.transaction((txn) async {
         await txn.delete('invoices');
         await txn.delete('profiles');
+        await txn.delete('decisions');
         for (final prof in backup.profiles) {
           await txn.insert(
               'profiles', {'id': prof.id, 'json': jsonEncode(profileToJson(prof))});
         }
         for (final i in backup.invoices) {
           await txn.insert('invoices', _invoiceRow(i));
+        }
+        for (final d in backup.decisions) {
+          await txn.insert(
+              'decisions', {'id': d.id, 'json': jsonEncode(decisionToJson(d))});
         }
       });
 }
