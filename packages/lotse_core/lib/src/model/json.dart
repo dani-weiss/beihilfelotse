@@ -50,7 +50,11 @@ Json profileToJson(InsuranceProfile p) => {
       'deductibleYearBasis': p.deductibleYearBasis.name,
       'pkvName': p.pkvName,
       'expectedPremiumRefund': p.expectedPremiumRefund.cents,
+      'premiumRefundByYear': {
+        for (final e in p.premiumRefundByYear.entries) '${e.key}': e.value.cents,
+      },
       'reminderLeadDays': p.reminderLeadDays,
+      'remindersEnabled': p.remindersEnabled,
     };
 
 InsuranceProfile profileFromJson(Json j) {
@@ -72,7 +76,12 @@ InsuranceProfile profileFromJson(Json j) {
         j['deductibleYearBasis'], DeductibleYearBasis.treatmentYear),
     pkvName: (j['pkvName'] as String?) ?? 'PKV',
     expectedPremiumRefund: _euro(j['expectedPremiumRefund'] ?? 0),
+    premiumRefundByYear: {
+      for (final e in ((j['premiumRefundByYear'] as Map?) ?? const {}).entries)
+        int.parse(e.key as String): _euro(e.value as Object),
+    },
     reminderLeadDays: (j['reminderLeadDays'] as num?)?.toInt() ?? 60,
+    remindersEnabled: (j['remindersEnabled'] as bool?) ?? true,
   );
 }
 

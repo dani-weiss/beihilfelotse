@@ -32,6 +32,9 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
   late final _months = TextEditingController(
       text: '${widget.profile?.beihilfeDeadline.months ?? 24}');
   late _Dienstherr _dienstherr = _detect(widget.profile);
+  late bool _reminders = widget.profile?.remindersEnabled ?? true;
+  late int _leadDays = widget.profile?.reminderLeadDays ?? 60;
+  late Map<int, Euro> _refundByYear = {...?widget.profile?.premiumRefundByYear};
 
   static _Dienstherr _detect(InsuranceProfile? p) {
     if (p == null) return _Dienstherr.badenWuerttemberg;
@@ -86,7 +89,9 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
       deductibleYearBasis: basis,
       pkvName: _pkvName.text.trim().isEmpty ? 'PKV' : _pkvName.text.trim(),
       expectedPremiumRefund: parseEuro(_refund.text)!,
-      reminderLeadDays: widget.profile?.reminderLeadDays ?? 60,
+      premiumRefundByYear: _refundByYear,
+      reminderLeadDays: _leadDays,
+      remindersEnabled: _reminders,
     );
     final navigator = Navigator.of(context);
     await state.saveProfile(profile);
@@ -191,11 +196,53 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
               decoration: const InputDecoration(
-                  labelText: 'Erwartete Beitragsrückerstattung',
+                  labelText: 'Beitragsrückerstattung (Standard)',
                   suffixText: '€',
-                  helperText: 'Was die PKV zahlt, wenn du nichts einreichst'),
+                  helperText: 'Was die PKV zahlt, wenn du nichts einreichst. '
+                      'Gilt für Jahre ohne eigenen Wert.',
+                  helperMaxLines: 2),
               validator: _euroValidator,
             ),
+            if (_refundByYear.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final e in (_refundByYear.entries.toList()
+                    ..sort((a, b) => b.key.compareTo(a.key))))
+                    InputChip(
+                      label: Text('${e.key}: ${formatEuro(e.value)}'),
+                      onDeleted: () => setState(() => _refundByYear =
+                          {..._refundByYear}..remove(e.key)),
+                    ),
+                ],
+              ),
+              Text('BRE je Jahr. Ändern in der Übersicht beim '
+                  'PKV-Vergleich.',
+                  style: Theme.of(context).textTheme.bodySmall),
+            ],
+            const SizedBox(height: 16),
+            SwitchListTile(
+              key: const Key('profile-reminders'),
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Erinnerungen'),
+              subtitle: const Text(
+                  'Fristen, und wann sich Einreichen lohnt. Nur auf diesem Gerät.'),
+              value: _reminders,
+              onChanged: (v) => setState(() => _reminders = v),
+            ),
+            if (_reminders)
+              DropdownButtonFormField<int>(
+                initialValue: const [30, 60, 90].contains(_leadDays) ? _leadDays : 60,
+                decoration: const InputDecoration(
+                    labelText: 'An Beihilfe-Frist erinnern'),
+                items: const [
+                  DropdownMenuItem(value: 30, child: Text('30 Tage vorher')),
+                  DropdownMenuItem(value: 60, child: Text('60 Tage vorher')),
+                  DropdownMenuItem(value: 90, child: Text('90 Tage vorher')),
+                ],
+                onChanged: (v) => setState(() => _leadDays = v ?? 60),
+              ),
             const SizedBox(height: 24),
             FilledButton(
               key: const Key('profile-save'),

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:beihilfelotse/data/repository.dart';
 import 'package:beihilfelotse/main.dart';
+import 'package:beihilfelotse/reminders/reminder_scheduler.dart';
 import 'package:beihilfelotse/scan/scanner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,13 +52,14 @@ class FakeScanner implements TextScanner {
 }
 
 Future<void> pumpApp(WidgetTester tester, Repository repo,
-    {TextScanner? scanner}) async {
+    {TextScanner? scanner, ReminderScheduler? reminders}) async {
   tester.view.physicalSize = const Size(1200, 4000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(BeihilfeLotseApp(
     repository: repo,
     scanner: scanner ?? FakeScanner(),
+    reminders: reminders,
     clock: () => DateTime(2026, 12, 3),
   ));
   await tester.pumpAndSettle();
@@ -96,6 +98,28 @@ void main() {
     expect(find.text('375,00 €'), findsOneWidget);
     expect(find.textContaining('Kostendämpfungspauschale'), findsWidgets);
     expect(find.textContaining('Bei Debeka noch sammeln'), findsOneWidget);
+  });
+
+  testWidgets('BRE für ein Jahr ändern', (tester) async {
+    final repo = InMemoryRepository(
+      profiles: [daniel],
+      invoices: [for (var n = 1; n <= 12; n++) inv('$n', 20)],
+    );
+    await pumpApp(tester, repo);
+    expect(find.text('375,00 €'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('edit-refund-year')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('refund-year-input')), '700');
+    await tester.tap(find.byKey(const Key('refund-year-save')));
+    await tester.pumpAndSettle();
+
+    // Saldo jetzt mit 700 € BRE für 2026.
+    expect(find.text('460,00 €'), findsOneWidget);
+    expect(find.text('BRE 2026 ändern'), findsOneWidget);
+    final saved = (await repo.loadProfiles()).single;
+    expect(saved.premiumRefundByYear, {2026: const Euro.cents(70000)});
+    expect(saved.expectedPremiumRefund, const Euro.cents(61500));
   });
 
   testWidgets('Rechnung erfassen', (tester) async {
@@ -224,5 +248,36 @@ void main() {
     expect(byId['b']!.beihilfe.status, ClaimStatus.partiallyReimbursed);
     expect(byId['b']!.beihilfe.reimbursed, const Euro.cents(4500));
     expect((await repo.loadDecisions()).single.attachments, ['foto1.jpg']);
+  });
+
+  testWidgets('Erinnerungen werden geplant und angezeigt', (tester) async {
+    final reminders = RecordingReminderScheduler();
+    final repo =
+        InMemoryRepository(profiles: [daniel], invoices: [inv('a', 500)]);
+    await pumpApp(tester, repo, reminders: reminders);
+
+    expect(reminders.calls, greaterThan(0));
+    expect(reminders.current.map((r) => r.kind), [
+      ReminderKind.beihilfeSubmit,
+      ReminderKind.pkvYearEnd,
+      ReminderKind.beihilfeDeadline,
+      ReminderKind.beihilfeDeadline,
+    ]);
+    expect(reminders.current.first.at, DateTime(2026, 12, 15, 9));
+
+    await tester.tap(find.text('Einstellungen').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Nächste Erinnerungen'), findsOneWidget);
+    expect(find.text('Beihilfe einreichen lohnt sich'), findsOneWidget);
+
+    // Erinnerungen abschalten: Plan wird leer.
+    await tester.tap(find.text('Daniel').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profile-reminders')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profile-save')));
+    await tester.pumpAndSettle();
+    expect(reminders.current, isEmpty);
+    expect(find.text('Keine geplant'), findsOneWidget);
   });
 }

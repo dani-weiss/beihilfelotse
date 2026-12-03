@@ -53,7 +53,9 @@ class InsuranceProfile {
     this.deductibleYearBasis = DeductibleYearBasis.treatmentYear,
     this.pkvName = 'PKV',
     this.expectedPremiumRefund = Euro.zero,
+    this.premiumRefundByYear = const {},
     this.reminderLeadDays = 60,
+    this.remindersEnabled = true,
   }) : pkvRatePercent = pkvRatePercent ?? 100 - beihilfeRatePercent;
 
   final String id;
@@ -71,6 +73,7 @@ class InsuranceProfile {
     Euro deductible = const Euro.cents(18000),
     String pkvName = 'PKV',
     Euro expectedPremiumRefund = Euro.zero,
+    Map<int, Euro> premiumRefundByYear = const {},
   }) : this(
           id: id,
           name: name,
@@ -80,6 +83,7 @@ class InsuranceProfile {
           deductibleYearBasis: DeductibleYearBasis.invoiceYear,
           pkvName: pkvName,
           expectedPremiumRefund: expectedPremiumRefund,
+          premiumRefundByYear: premiumRefundByYear,
         );
 
   /// Bemessungssatz der Beihilfe, z. B. 50 oder 70.
@@ -106,6 +110,39 @@ class InsuranceProfile {
   /// in Anspruch genommen werden.
   final Euro expectedPremiumRefund;
 
+  /// Beitragsrückerstattung je Kalenderjahr, wenn sie von
+  /// [expectedPremiumRefund] abweicht (die BRE ändert sich von Jahr zu Jahr).
+  final Map<int, Euro> premiumRefundByYear;
+
+  /// Beitragsrückerstattung, mit der für [year] gerechnet wird.
+  Euro premiumRefundFor(int year) =>
+      premiumRefundByYear[year] ?? expectedPremiumRefund;
+
   /// Wie viele Tage vor Fristablauf erinnert werden soll.
   final int reminderLeadDays;
+
+  /// Ob die App für diese Person Erinnerungen plant.
+  final bool remindersEnabled;
+
+  /// Kopie mit eigener BRE für [year]; `null` nimmt wieder den Standardwert.
+  InsuranceProfile withPremiumRefundFor(int year, Euro? value) =>
+      InsuranceProfile(
+        id: id,
+        name: name,
+        beihilfeRatePercent: beihilfeRatePercent,
+        pkvRatePercent: pkvRatePercent,
+        beihilfeAnnualDeductible: beihilfeAnnualDeductible,
+        beihilfeMinimumClaim: beihilfeMinimumClaim,
+        beihilfeDeadline: beihilfeDeadline,
+        deductibleYearBasis: deductibleYearBasis,
+        pkvName: pkvName,
+        expectedPremiumRefund: expectedPremiumRefund,
+        premiumRefundByYear: {
+          for (final e in premiumRefundByYear.entries)
+            if (e.key != year) e.key: e.value,
+          if (value != null) year: value,
+        },
+        reminderLeadDays: reminderLeadDays,
+        remindersEnabled: remindersEnabled,
+      );
 }

@@ -1,17 +1,52 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 import 'package:lotse_core/lotse_core.dart';
 
 import '../data/repository.dart';
+import '../reminders/reminder_scheduler.dart';
 import '../scan/scanner.dart';
 
 /// Zentraler App-Zustand. Hält alle Personen und Rechnungen im Speicher
 /// (es sind wenige hundert Datensätze) und schreibt Änderungen sofort in
 /// das [Repository].
 class AppState extends ChangeNotifier {
-  AppState(this._repo, {required this.scanner, DateTime Function()? clock})
-      : _clock = clock ?? DateTime.now;
+  AppState(
+    this._repo, {
+    required this.scanner,
+    ReminderScheduler? reminders,
+    DateTime Function()? clock,
+  })  : _clock = clock ?? DateTime.now,
+        _reminders = reminders {
+    addListener(_scheduleReminderSync);
+  }
+
+  final ReminderScheduler? _reminders;
+  bool _syncQueued = false;
+
+  /// Die geplanten Erinnerungen nach aktuellem Datenstand, früheste zuerst.
+  List<PlannedReminder> get plannedReminders => planReminders(
+        profiles: _profiles,
+        invoices: _invoices,
+        now: _clock(),
+      );
+
+  /// Plant nach jeder Änderung alle Erinnerungen neu (einmal pro Durchlauf
+  /// der Ereignisschleife, auch wenn mehrere Änderungen zusammenkommen).
+  void _scheduleReminderSync() {
+    if (!_loaded || _syncQueued) return;
+    _syncQueued = true;
+    scheduleMicrotask(() {
+      _syncQueued = false;
+      final r = _reminders;
+      if (r != null) {
+        r.replaceAll(plannedReminders).catchError((Object e) {
+          debugPrint('Erinnerungen konnten nicht geplant werden: $e');
+        });
+      }
+    });
+  }
 
   final Repository _repo;
 

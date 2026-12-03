@@ -275,11 +275,56 @@ class _PkvComparison extends StatelessWidget {
   final YearSummary summary;
   final InsuranceProfile profile;
 
+  Future<void> _editRefund(BuildContext context) async {
+    final state = AppScope.read(context);
+    final year = summary.year;
+    final own = profile.premiumRefundByYear.containsKey(year);
+    final controller =
+        TextEditingController(text: own ? euroInput(summary.premiumRefund) : '');
+    final result = await showDialog<(bool, Euro?)>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Beitragsrückerstattung $year'),
+        content: TextField(
+          key: const Key('refund-year-input'),
+          controller: controller,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(
+            suffixText: '€',
+            helperText: 'Leer lassen für den Standardwert '
+                '(${formatEuro(profile.expectedPremiumRefund)})',
+          ),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Abbrechen')),
+          FilledButton(
+            key: const Key('refund-year-save'),
+            onPressed: () {
+              final text = controller.text.trim();
+              if (text.isEmpty) {
+                Navigator.pop(ctx, (true, null));
+                return;
+              }
+              final value = parseEuro(text);
+              if (value != null) Navigator.pop(ctx, (true, value));
+            },
+            child: const Text('Speichern'),
+          ),
+        ],
+      ),
+    );
+    if (result == null || !result.$1) return;
+    await state.saveProfile(profile.withPremiumRefundFor(year, result.$2));
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final share = summary.grossShare(Payer.pkv, summary.invoices);
-    final refund = profile.expectedPremiumRefund;
+    final refund = summary.premiumRefund;
     final maxCents = [share.cents, refund.cents, 1].reduce((a, b) => a > b ? a : b);
 
     Widget bar(String label, Euro value, Color color) => Padding(
@@ -306,7 +351,18 @@ class _PkvComparison extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         bar('Anteil Rechnungen', share, scheme.primary),
-        bar('Rückerstattung', refund, scheme.tertiary),
+        bar('Rückerstattung ${summary.year}', refund, scheme.tertiary),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            key: const Key('edit-refund-year'),
+            onPressed: () => _editRefund(context),
+            icon: const Icon(Icons.edit_outlined, size: 18),
+            label: Text(profile.premiumRefundByYear.containsKey(summary.year)
+                ? 'BRE ${summary.year} ändern'
+                : 'BRE ${summary.year} eintragen (sonst Standardwert)'),
+          ),
+        ),
         if (summary.premiumRefundAlreadyLost)
           const Padding(
             padding: EdgeInsets.only(top: 4),

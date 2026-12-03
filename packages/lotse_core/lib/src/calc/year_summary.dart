@@ -96,6 +96,9 @@ class YearSummary {
 
   /// Wurde in diesem Jahr schon etwas bei der PKV eingereicht?
   /// Dann ist die Beitragsrückerstattung in der Regel verloren.
+  /// Beitragsrückerstattung, die für dieses Jahr erwartet wird.
+  Euro get premiumRefund => profile.premiumRefundFor(year);
+
   bool get premiumRefundAlreadyLost => submittedFor(Payer.pkv).isNotEmpty;
 
   /// PKV-Anteil der Rechnungen, die noch nicht bei der PKV eingereicht wurden
@@ -109,13 +112,13 @@ class YearSummary {
   /// Beitragsrückerstattung mitzunehmen?
   bool get pkvSubmissionPaysOff =>
       premiumRefundAlreadyLost ||
-      pkvShareNotSubmitted > profile.expectedPremiumRefund;
+      pkvShareNotSubmitted > premiumRefund;
 
   /// Was die PKV im besten Fall für das Jahr bringt: entweder Erstattung
   /// aller Rechnungen oder die Beitragsrückerstattung.
   Euro get pkvBestCaseTotal => pkvSubmissionPaysOff
       ? grossShare(Payer.pkv, invoices)
-      : profile.expectedPremiumRefund;
+      : premiumRefund;
 
   // ------------------------------------------------------------------- Saldo
 

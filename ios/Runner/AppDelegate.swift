@@ -1,5 +1,6 @@
 import Flutter
 import UIKit
+import UserNotifications
 import Vision
 
 @main
@@ -8,6 +9,9 @@ import Vision
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    // Für flutter_local_notifications: Erinnerungen auch anzeigen, während
+    // die App offen ist.
+    UNUserNotificationCenter.current().delegate = self
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
