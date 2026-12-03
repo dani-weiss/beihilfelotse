@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-256 -256 1536 1536"><defs><linearGradient id="bg" x1="0" y1="-256" x2="0" y2="1280" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#2A86A3"/><stop offset=".55" stop-color="#1F6F8B"/><stop offset="1" stop-color="#0E3F52"/></linearGradient>
+<linearGradient id="beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFE08A" stop-opacity=".75"/><stop offset="1" stop-color="#FFE08A" stop-opacity="0"/></linearGradient>
+<linearGradient id="beamL" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#FFE08A" stop-opacity=".55"/><stop offset="1" stop-color="#FFE08A" stop-opacity="0"/></linearGradient></defs>
+<rect x="-256" y="-256" width="1536" height="1536" fill="url(#bg)"/>
+<path d="M512 322 L1280 110 L1280 560 Z" fill="url(#beam)"/>
+<path d="M512 322 L-256 110 L-256 560 Z" fill="url(#beamL)"/>
+<path d="M-256 850 Q-60 790 140 850 T540 850 T940 850 T1340 850 L1340 1280 L-256 1280 Z" fill="#164F63"/>
+<path d="M-256 930 Q-40 880 180 930 T620 930 T1060 930 T1500 930 L1500 1280 L-256 1280 Z" fill="#0B3242"/></svg>
