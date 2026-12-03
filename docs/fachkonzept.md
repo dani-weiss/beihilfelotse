@@ -73,6 +73,27 @@ privaten Dokumentenordner der App (`anhaenge/`).
 
 Alle erkannten Werte sind Vorschläge und werden vor dem Speichern angezeigt.
 
+## Erinnerungen (`planReminders`)
+
+Lokale Benachrichtigungen, ohne Server. Die App plant nach jeder Änderung
+alle Erinnerungen neu. Die Termine hängen nur von den Daten ab, jeweils um
+9 Uhr Ortszeit. Pro Person abschaltbar.
+
+- **Beihilfe-Frist:** 30, 60 oder 90 Tage vor Ablauf (Einstellung) und noch
+  einmal 14 Tage vorher. Rechnungen mit derselben Frist werden
+  zusammengefasst. Ist die Frist schon sehr nah, kommt die Erinnerung am
+  nächsten Morgen.
+- **Beihilfe lohnt sich:** sobald der erwartete Betrag über der Pauschale
+  liegt. 14 Tage nach der neuesten offenen Rechnung, dann alle 14 Tage.
+- **PKV lohnt sich:** sobald der PKV-Anteil eines Jahres die BRE übersteigt
+  oder die BRE ohnehin verloren ist, im selben Rhythmus.
+- **Jahresende PKV:** am 10. Januar für das Vorjahr, wenn noch Rechnungen
+  offen sind und sie unter der BRE liegen. Dann heißt es: zurückhalten
+  (Status „zurückgehalten“) oder doch einreichen.
+
+Höchstens 40 Erinnerungen werden gleichzeitig geplant, weil iOS nur 64
+vorhält.
+
 ## Bewusste Vereinfachungen (bitte prüfen)
 
 1. Die Pauschale wird je nach Einstellung pro **Behandlungsjahr** oder pro

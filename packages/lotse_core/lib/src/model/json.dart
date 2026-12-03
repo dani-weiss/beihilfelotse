@@ -51,6 +51,7 @@ Json profileToJson(InsuranceProfile p) => {
       'pkvName': p.pkvName,
       'expectedPremiumRefund': p.expectedPremiumRefund.cents,
       'reminderLeadDays': p.reminderLeadDays,
+      'remindersEnabled': p.remindersEnabled,
     };
 
 InsuranceProfile profileFromJson(Json j) {
@@ -73,6 +74,7 @@ InsuranceProfile profileFromJson(Json j) {
     pkvName: (j['pkvName'] as String?) ?? 'PKV',
     expectedPremiumRefund: _euro(j['expectedPremiumRefund'] ?? 0),
     reminderLeadDays: (j['reminderLeadDays'] as num?)?.toInt() ?? 60,
+    remindersEnabled: (j['remindersEnabled'] as bool?) ?? true,
   );
 }
 

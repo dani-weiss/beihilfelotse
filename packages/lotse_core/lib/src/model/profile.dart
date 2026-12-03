@@ -54,6 +54,7 @@ class InsuranceProfile {
     this.pkvName = 'PKV',
     this.expectedPremiumRefund = Euro.zero,
     this.reminderLeadDays = 60,
+    this.remindersEnabled = true,
   }) : pkvRatePercent = pkvRatePercent ?? 100 - beihilfeRatePercent;
 
   final String id;
@@ -108,4 +109,7 @@ class InsuranceProfile {
 
   /// Wie viele Tage vor Fristablauf erinnert werden soll.
   final int reminderLeadDays;
+
+  /// Ob die App für diese Person Erinnerungen plant.
+  final bool remindersEnabled;
 }

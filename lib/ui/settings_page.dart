@@ -44,6 +44,11 @@ class SettingsPage extends StatelessWidget {
         ),
         const Divider(),
         const ListTile(
+            title: Text('Nächste Erinnerungen',
+                style: TextStyle(fontWeight: FontWeight.bold))),
+        ..._reminderTiles(state),
+        const Divider(),
+        const ListTile(
             title: Text('Daten',
                 style: TextStyle(fontWeight: FontWeight.bold))),
         ListTile(
@@ -60,6 +65,37 @@ class SettingsPage extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  List<Widget> _reminderTiles(AppState state) {
+    final planned = state.plannedReminders;
+    if (planned.isEmpty) {
+      return const [
+        ListTile(
+          leading: Icon(Icons.notifications_none),
+          title: Text('Keine geplant'),
+          subtitle: Text('Erinnerungen erscheinen, sobald Fristen anstehen '
+              'oder sich das Einreichen lohnt.'),
+        ),
+      ];
+    }
+    final names = {for (final p in state.profiles) p.id: p.name};
+    return [
+      for (final r in planned.take(5))
+        ListTile(
+          leading: const Icon(Icons.notifications_active_outlined),
+          title: Text(r.title),
+          subtitle: Text('${formatDate(r.at)}'
+              '${state.profiles.length > 1 ? ' · ${names[r.personId]}' : ''}'
+              '\n${r.body}'),
+          isThreeLine: true,
+        ),
+      if (planned.length > 5)
+        ListTile(
+          dense: true,
+          title: Text('und ${planned.length - 5} weitere'),
+        ),
+    ];
   }
 
   Future<void> _confirmDelete(

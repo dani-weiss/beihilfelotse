@@ -32,6 +32,8 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
   late final _months = TextEditingController(
       text: '${widget.profile?.beihilfeDeadline.months ?? 24}');
   late _Dienstherr _dienstherr = _detect(widget.profile);
+  late bool _reminders = widget.profile?.remindersEnabled ?? true;
+  late int _leadDays = widget.profile?.reminderLeadDays ?? 60;
 
   static _Dienstherr _detect(InsuranceProfile? p) {
     if (p == null) return _Dienstherr.badenWuerttemberg;
@@ -86,7 +88,8 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
       deductibleYearBasis: basis,
       pkvName: _pkvName.text.trim().isEmpty ? 'PKV' : _pkvName.text.trim(),
       expectedPremiumRefund: parseEuro(_refund.text)!,
-      reminderLeadDays: widget.profile?.reminderLeadDays ?? 60,
+      reminderLeadDays: _leadDays,
+      remindersEnabled: _reminders,
     );
     final navigator = Navigator.of(context);
     await state.saveProfile(profile);
@@ -196,6 +199,28 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
                   helperText: 'Was die PKV zahlt, wenn du nichts einreichst'),
               validator: _euroValidator,
             ),
+            const SizedBox(height: 16),
+            SwitchListTile(
+              key: const Key('profile-reminders'),
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Erinnerungen'),
+              subtitle: const Text(
+                  'Fristen, und wann sich Einreichen lohnt. Nur auf diesem Gerät.'),
+              value: _reminders,
+              onChanged: (v) => setState(() => _reminders = v),
+            ),
+            if (_reminders)
+              DropdownButtonFormField<int>(
+                initialValue: const [30, 60, 90].contains(_leadDays) ? _leadDays : 60,
+                decoration: const InputDecoration(
+                    labelText: 'An Beihilfe-Frist erinnern'),
+                items: const [
+                  DropdownMenuItem(value: 30, child: Text('30 Tage vorher')),
+                  DropdownMenuItem(value: 60, child: Text('60 Tage vorher')),
+                  DropdownMenuItem(value: 90, child: Text('90 Tage vorher')),
+                ],
+                onChanged: (v) => setState(() => _leadDays = v ?? 60),
+              ),
             const SizedBox(height: 24),
             FilledButton(
               key: const Key('profile-save'),
