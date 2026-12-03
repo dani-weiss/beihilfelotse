@@ -12,7 +12,6 @@ const daniel = InsuranceProfile.badenWuerttemberg(
   id: 'daniel',
   name: 'Daniel',
   expectedPremiumRefund: Euro.cents(61500),
-  pkvName: 'Debeka',
 );
 
 Invoice inv(String id, int euros, {Claim beihilfe = const Claim()}) => Invoice(
@@ -80,6 +79,25 @@ void main() {
     expect(find.text('Behandlungsjahr'), findsOneWidget);
   });
 
+  testWidgets('Dienstherr wählen setzt Voreinstellungen', (tester) async {
+    await pumpApp(tester, InMemoryRepository());
+    await tester.tap(find.text('Person anlegen'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Landesamt für Besoldung und Versorgung (LBV)'),
+        findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('profile-dienstherr')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hamburg').last);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Zentrum für Personaldienste'), findsOneWidget);
+    final deductible = tester.widget<EditableText>(find.descendant(
+        of: find.byKey(const Key('profile-deductible')),
+        matching: find.byType(EditableText)));
+    expect(deductible.controller.text, '0,00');
+  });
+
   testWidgets('Dashboard rechnet wie die Excel-Liste', (tester) async {
     await pumpApp(
       tester,
@@ -97,7 +115,7 @@ void main() {
     // Saldo: 615 € Rückerstattung - 240 € Rechnungen.
     expect(find.text('375,00 €'), findsOneWidget);
     expect(find.textContaining('Kostendämpfungspauschale'), findsWidgets);
-    expect(find.textContaining('Bei Debeka noch sammeln'), findsOneWidget);
+    expect(find.textContaining('Bei der PKV noch sammeln'), findsOneWidget);
   });
 
   testWidgets('BRE für ein Jahr ändern', (tester) async {

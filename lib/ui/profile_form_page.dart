@@ -4,8 +4,6 @@ import 'package:lotse_core/lotse_core.dart';
 import '../state/app_state.dart';
 import 'format.dart';
 
-enum _Dienstherr { badenWuerttemberg, bund, other }
-
 class ProfileFormPage extends StatefulWidget {
   const ProfileFormPage({super.key, this.profile});
 
@@ -25,33 +23,31 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
           widget.profile?.beihilfeAnnualDeductible ?? const Euro.cents(18000)));
   late final _minimum = TextEditingController(
       text: euroInput(widget.profile?.beihilfeMinimumClaim ?? Euro.zero));
-  late final _pkvName =
-      TextEditingController(text: widget.profile?.pkvName ?? 'Debeka');
   late final _refund = TextEditingController(
       text: euroInput(widget.profile?.expectedPremiumRefund ?? Euro.zero));
   late final _months = TextEditingController(
       text: '${widget.profile?.beihilfeDeadline.months ?? 24}');
-  late _Dienstherr _dienstherr = _detect(widget.profile);
+  /// `null` heißt „anderer Dienstherr“ mit eigener Frist.
+  late Dienstherr? _dienstherr = widget.profile == null
+      ? Dienstherr.badenWuerttemberg
+      : widget.profile!.dienstherr;
   late bool _reminders = widget.profile?.remindersEnabled ?? true;
   late int _leadDays = widget.profile?.reminderLeadDays ?? 60;
   late Map<int, Euro> _refundByYear = {...?widget.profile?.premiumRefundByYear};
 
-  static _Dienstherr _detect(InsuranceProfile? p) {
-    if (p == null) return _Dienstherr.badenWuerttemberg;
-    if (p.beihilfeDeadline.from == DeadlineStart.endOfYear &&
-        p.deductibleYearBasis == DeductibleYearBasis.invoiceYear) {
-      return _Dienstherr.badenWuerttemberg;
-    }
-    if (p.beihilfeDeadline.from == DeadlineStart.invoiceDate &&
-        p.beihilfeDeadline.months == 36) {
-      return _Dienstherr.bund;
-    }
-    return _Dienstherr.other;
+  void _selectDienstherr(Dienstherr? d) {
+    setState(() {
+      _dienstherr = d;
+      if (d != null) {
+        _deductible.text = euroInput(d.deductible);
+        _minimum.text = euroInput(d.minimumClaim);
+      }
+    });
   }
 
   @override
   void dispose() {
-    for (final c in [_name, _rate, _deductible, _minimum, _pkvName, _refund, _months]) {
+    for (final c in [_name, _rate, _deductible, _minimum, _refund, _months]) {
       c.dispose();
     }
     super.dispose();
@@ -64,21 +60,10 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
     if (!_form.currentState!.validate()) return;
     final state = AppScope.read(context);
     final rate = int.parse(_rate.text.trim());
-    final (ClaimDeadline deadline, DeductibleYearBasis basis) =
-        switch (_dienstherr) {
-      _Dienstherr.badenWuerttemberg => (
-          const ClaimDeadline.calendarYears(2),
-          DeductibleYearBasis.invoiceYear
-        ),
-      _Dienstherr.bund => (
-          const ClaimDeadline.months(36),
-          DeductibleYearBasis.treatmentYear
-        ),
-      _Dienstherr.other => (
-          ClaimDeadline.months(int.parse(_months.text.trim())),
-          DeductibleYearBasis.treatmentYear
-        ),
-    };
+    final d = _dienstherr;
+    final deadline =
+        d?.deadline ?? ClaimDeadline.months(int.parse(_months.text.trim()));
+    final basis = d?.yearBasis ?? DeductibleYearBasis.treatmentYear;
     final profile = InsuranceProfile(
       id: widget.profile?.id ?? AppState.newId(),
       name: _name.text.trim(),
@@ -87,7 +72,7 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
       beihilfeMinimumClaim: parseEuro(_minimum.text)!,
       beihilfeDeadline: deadline,
       deductibleYearBasis: basis,
-      pkvName: _pkvName.text.trim().isEmpty ? 'PKV' : _pkvName.text.trim(),
+      dienstherr: d,
       expectedPremiumRefund: parseEuro(_refund.text)!,
       premiumRefundByYear: _refundByYear,
       reminderLeadDays: _leadDays,
@@ -117,20 +102,20 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
                   (v ?? '').trim().isEmpty ? 'Bitte einen Namen eingeben' : null,
             ),
             const SizedBox(height: 16),
-            DropdownButtonFormField<_Dienstherr>(
+            DropdownButtonFormField<Dienstherr?>(
+              key: const Key('profile-dienstherr'),
               initialValue: _dienstherr,
+              isExpanded: true,
               decoration: const InputDecoration(labelText: 'Dienstherr'),
-              items: const [
-                DropdownMenuItem(
-                    value: _Dienstherr.badenWuerttemberg,
-                    child: Text('Baden-Württemberg (LBV)')),
-                DropdownMenuItem(value: _Dienstherr.bund, child: Text('Bund')),
-                DropdownMenuItem(
-                    value: _Dienstherr.other, child: Text('Anderer Dienstherr')),
+              items: [
+                for (final d in Dienstherr.values)
+                  DropdownMenuItem(value: d, child: Text(d.label)),
+                const DropdownMenuItem(
+                    value: null, child: Text('Anderer Dienstherr')),
               ],
-              onChanged: (v) => setState(() => _dienstherr = v!),
+              onChanged: _selectDienstherr,
             ),
-            if (_dienstherr == _Dienstherr.other)
+            if (_dienstherr == null)
               TextFormField(
                 controller: _months,
                 keyboardType: TextInputType.number,
@@ -140,19 +125,7 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
                     ? 'Ganze Zahl'
                     : null,
               ),
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                switch (_dienstherr) {
-                  _Dienstherr.badenWuerttemberg =>
-                    'Frist bis Ende des zweiten Kalenderjahres nach '
-                        'Rechnungsstellung. Pauschale je Jahr der Rechnung.',
-                  _Dienstherr.bund => 'Frist 3 Jahre nach Rechnungsdatum.',
-                  _Dienstherr.other => 'Pauschale je Behandlungsjahr.',
-                },
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ),
+            if (_dienstherr case final d?) _DienstherrInfo(d),
             const SizedBox(height: 24),
             Text('Beihilfe', style: Theme.of(context).textTheme.titleMedium),
             TextFormField(
@@ -177,8 +150,8 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
               decoration: const InputDecoration(
                   labelText: 'Kostendämpfungspauschale pro Jahr',
                   suffixText: '€',
-                  helperText: 'BW nach Besoldungsgruppe, z. B. A 13/A 14: '
-                      '180 €. 0, wenn es keine gibt (z. B. Bund).',
+                  helperText: 'Steht im Beihilfebescheid. 0, wenn es '
+                      'keine gibt.',
                   helperMaxLines: 2),
               validator: _euroValidator,
             ),
@@ -189,18 +162,12 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
               decoration: const InputDecoration(
                   labelText: 'Mindestbetrag für einen Antrag',
                   suffixText: '€',
-                  helperText: '0, wenn es keinen gibt (BW, Bund)'),
+                  helperText: '0, wenn es keinen gibt'),
               validator: _euroValidator,
             ),
             const SizedBox(height: 24),
             Text('Private Krankenversicherung',
                 style: Theme.of(context).textTheme.titleMedium),
-            TextFormField(
-              controller: _pkvName,
-              decoration:
-                  const InputDecoration(labelText: 'Name der Versicherung',
-                      hintText: 'z. B. Debeka'),
-            ),
             TextFormField(
               key: const Key('profile-refund'),
               controller: _refund,
@@ -262,6 +229,41 @@ class _ProfileFormPageState extends State<ProfileFormPage> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Was für den gewählten Dienstherrn gilt.
+class _DienstherrInfo extends StatelessWidget {
+  const _DienstherrInfo(this.d);
+  final Dienstherr d;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final small = theme.textTheme.bodySmall;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Beihilfestelle: ${d.beihilfestelle}', style: small),
+          Text('Antragsfrist: ${d.deadlineText}.', style: small),
+          Text(d.deductibleText, style: small),
+          if (!d.checked || d.hasAnnualDeductible)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                d.checked
+                    ? 'Die Pauschale hängt von der Besoldungsgruppe ab. '
+                        'Bitte mit dem Bescheid abgleichen.'
+                    : 'Nicht amtlich geprüft. Bitte Frist und Pauschale mit '
+                        'dem Bescheid oder der Beihilfestelle abgleichen.',
+                style: small?.copyWith(color: theme.colorScheme.tertiary),
+              ),
+            ),
+        ],
       ),
     );
   }

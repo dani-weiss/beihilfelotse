@@ -91,7 +91,7 @@ class _InvoiceListPageState extends State<InvoiceListPage> {
               for (final (f, label) in [
                 (_Filter.all, 'Alle'),
                 (_Filter.openBeihilfe, 'Offen Beihilfe'),
-                (_Filter.openPkv, 'Offen ${profile.pkvName}'),
+                (_Filter.openPkv, 'Offen PKV'),
                 (_Filter.pending, 'Warten auf Bescheid'),
               ])
                 Padding(
@@ -231,7 +231,7 @@ class _InvoiceTile extends StatelessWidget {
                     maxLines: 1, overflow: TextOverflow.ellipsis),
               Wrap(children: [
                 badge('Beihilfe', invoice.beihilfe.status),
-                badge(profile.pkvName, invoice.pkv.status),
+                badge('PKV', invoice.pkv.status),
               ]),
             ],
           ),

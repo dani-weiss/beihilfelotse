@@ -112,7 +112,7 @@ vorhält.
 
 ## Baden-Württemberg (Daniels Dienstherr, LBV)
 
-Voreinstellung `InsuranceProfile.badenWuerttemberg`:
+Voreinstellung `Dienstherr.badenWuerttemberg`:
 
 - **Kostendämpfungspauschale** je Kalenderjahr, in dem Aufwendungen „in
   Rechnung gestellt sind“, gestaffelt nach Besoldungsgruppe. 180 € gelten
@@ -128,8 +128,46 @@ Voreinstellung `InsuranceProfile.badenWuerttemberg`:
 - **Auslandsrechnungen:** Die neue BVO hat eigene Paragrafen (§§ 57–59),
   die Umrechnungsregel ist noch nicht geprüft.
 
+## Alle Dienstherren (Voreinstellungen)
+
+Die Tabelle steht im Code als `enum Dienstherr`. Die Werte sind Startwerte im
+Profil, alles bleibt änderbar. Die App zeigt beim Anlegen die Beihilfestelle,
+die Frist und die Pauschale an. Bei „ungeprüft“ zeigt sie außerdem einen
+Hinweis, die Werte mit dem Bescheid abzugleichen. Stand: Dezember 2026.
+
+| Dienstherr | Beihilfestelle | Antragsfrist | Pauschale pro Jahr (Vorschlag) | Quelle |
+|---|---|---|---|---|
+| Bund | Bundesverwaltungsamt | 3 Jahre ab Rechnung | keine | amtlich (§ 54 BBhV) |
+| Baden-Württemberg | LBV | Ende 2. Jahr nach Rechnungsjahr | 100–480 € (A 13: 180 €), Rechnungsjahr | amtlich |
+| Bayern | Landesamt für Finanzen | 3 Jahre | keine (Eigenbeteiligung je Arzneimittel) | ungeprüft |
+| Berlin | Landesverwaltungsamt | 1 Jahr ab Rechnung | keine | ungeprüft |
+| Brandenburg | Zentrale Bezügestelle (ZBB) | 2 Jahre ab Rechnung | keine | ungeprüft |
+| Bremen | Performa Nord | 1 Jahr ab erster Rechnung | keine; Mindestbetrag über 200 € | amtlich (Performa Nord) |
+| Hamburg | Zentrum für Personaldienste | 2 Jahre ab Rechnung | keine (Eigenanteile, Grenze 312 €) | amtlich (FAQ Hamburg) |
+| Hessen | RP Kassel | 1 Jahr ab Rechnung | keine | ungeprüft |
+| Mecklenburg-Vorpommern | Landesamt für Finanzen | 1 Jahr | keine bekannt | ungeprüft |
+| Niedersachsen | NLBV | 1 Jahr | keine (Eigenbehalte); Mindestbetrag 100 € | ungeprüft |
+| Nordrhein-Westfalen | LBV NRW | 24 Monate | keine (seit 2022) | amtlich (Merkblatt 01/2026) |
+| Rheinland-Pfalz | LfF Koblenz | 2 Jahre ab Rechnung | 100–750 € (A 12–A 15: 300 €, −40 € je Kind), Rechnungsjahr | Pauschale amtlich, Frist ungeprüft |
+| Saarland | Zentrale Besoldungsstelle | 2 Jahre | 50–700 € (kein Vorschlag) | ungeprüft |
+| Sachsen | LSF | 2 Jahre | keine bekannt | ungeprüft |
+| Sachsen-Anhalt | Bezügestelle Dessau-Roßlau | 3 Jahre | keine bekannt | ungeprüft |
+| Schleswig-Holstein | DLZP Kiel | 2 Jahre | nach Besoldungsgruppe, bis A 9 keine (kein Vorschlag) | ungeprüft |
+| Thüringen | Landesamt für Finanzen | 2 Jahre | keine bekannt | ungeprüft |
+
+Quellen:
+
+- RLP, Merkblatt KDP (03/2024): https://lff.rlp.de (LfF18_BEIH009_M_KDP.pdf)
+- Bremen, Antragsverfahren: https://www.performanord.bremen.de
+- Hamburg, FAQ Beihilfe: https://www.hamburg.de (faq-beihilfe-data.pdf)
+- NRW, Merkblatt Beihilfeanspruch (01/2026): https://www.finanzverwaltung.nrw.de
+- Niedersachsen, NLBV Informationsblatt Vordr. 2719
+- Übersichten: beamten-starter.de (Lexikon Kostendämpfungspauschale),
+  einfachverbeamtet.de (Beihilfe 2026), pkvbuddy.com (Einreichung
+  Bundesländer), onecept.de (Pauschale Beihilfe Bundesländer)
+
 ## Offene Fragen an Daniel
-- Gilt die BRE bei der Debeka pro Person oder pro Vertrag?
+- Gilt die BRE bei der PKV pro Person oder pro Vertrag?
 
 ## Datenmodell
 

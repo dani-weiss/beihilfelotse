@@ -1,3 +1,4 @@
+import 'dienstherr.dart';
 import 'money.dart';
 
 /// Wie lange man Zeit hat, eine Rechnung bei der Beihilfe einzureichen.
@@ -51,7 +52,7 @@ class InsuranceProfile {
     this.beihilfeMinimumClaim = Euro.zero,
     this.beihilfeDeadline = const ClaimDeadline.months(36),
     this.deductibleYearBasis = DeductibleYearBasis.treatmentYear,
-    this.pkvName = 'PKV',
+    this.dienstherr,
     this.expectedPremiumRefund = Euro.zero,
     this.premiumRefundByYear = const {},
     this.reminderLeadDays = 60,
@@ -71,7 +72,6 @@ class InsuranceProfile {
     required String name,
     int beihilfeRatePercent = 50,
     Euro deductible = const Euro.cents(18000),
-    String pkvName = 'PKV',
     Euro expectedPremiumRefund = Euro.zero,
     Map<int, Euro> premiumRefundByYear = const {},
   }) : this(
@@ -81,7 +81,7 @@ class InsuranceProfile {
           beihilfeAnnualDeductible: deductible,
           beihilfeDeadline: const ClaimDeadline.calendarYears(2),
           deductibleYearBasis: DeductibleYearBasis.invoiceYear,
-          pkvName: pkvName,
+          dienstherr: Dienstherr.badenWuerttemberg,
           expectedPremiumRefund: expectedPremiumRefund,
           premiumRefundByYear: premiumRefundByYear,
         );
@@ -104,7 +104,9 @@ class InsuranceProfile {
 
   final DeductibleYearBasis deductibleYearBasis;
 
-  final String pkvName;
+  /// Dienstherr, aus dessen Voreinstellung das Profil stammt; `null` bei
+  /// einem anderen Dienstherrn mit eigenen Werten.
+  final Dienstherr? dienstherr;
 
   /// Erwartete Beitragsrückerstattung der PKV, wenn im Jahr keine Leistungen
   /// in Anspruch genommen werden.
@@ -135,7 +137,7 @@ class InsuranceProfile {
         beihilfeMinimumClaim: beihilfeMinimumClaim,
         beihilfeDeadline: beihilfeDeadline,
         deductibleYearBasis: deductibleYearBasis,
-        pkvName: pkvName,
+        dienstherr: dienstherr,
         expectedPremiumRefund: expectedPremiumRefund,
         premiumRefundByYear: {
           for (final e in premiumRefundByYear.entries)

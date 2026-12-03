@@ -26,8 +26,11 @@ String euroInput(Euro e) =>
 double? parseDecimal(String input) =>
     double.tryParse(input.trim().replaceAll(',', '.'));
 
-String payerLabel(Payer payer, InsuranceProfile profile) =>
-    payer == Payer.beihilfe ? 'Beihilfe' : profile.pkvName;
+String payerLabel(Payer payer) =>
+    payer == Payer.beihilfe ? 'Beihilfe' : 'PKV';
+
+/// „der Beihilfe“ / „der PKV“, für Sätze wie „bei der PKV einreichen“.
+String payerDative(Payer payer) => 'der ${payerLabel(payer)}';
 
 String statusLabel(ClaimStatus s) => switch (s) {
       ClaimStatus.open => 'offen',
@@ -49,7 +52,7 @@ Color statusColor(ClaimStatus s, ColorScheme c) => switch (s) {
 
 /// Text für eine Empfehlung, z. B. auf dem Dashboard.
 String recommendationText(Recommendation r, InsuranceProfile profile) {
-  final who = payerLabel(r.payer, profile);
+  final who = payerDative(r.payer);
   final gain = formatEuro(r.expectedGain);
   final due = r.deadline == null ? '' : ' Frist: ${formatDate(r.deadline!)}.';
   return switch (r.reason) {

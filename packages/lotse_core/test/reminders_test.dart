@@ -4,7 +4,6 @@ import 'package:test/test.dart';
 const bw = InsuranceProfile.badenWuerttemberg(
   id: 'daniel',
   name: 'Daniel',
-  pkvName: 'Debeka',
   expectedPremiumRefund: Euro.cents(61500),
 );
 
@@ -75,7 +74,7 @@ void main() {
         DateTime(2026, 8, 1, 8));
     final pkv = r.where((x) => x.kind == ReminderKind.pkvSubmit).single;
     expect(pkv.at, DateTime(2026, 8, 12, 9));
-    expect(pkv.title, 'Debeka einreichen (2026)');
+    expect(pkv.title, 'Bei der PKV einreichen (2026)');
     expect(pkv.body, contains('750,00 €'));
     expect(r.where((x) => x.kind == ReminderKind.pkvYearEnd), isEmpty);
   });

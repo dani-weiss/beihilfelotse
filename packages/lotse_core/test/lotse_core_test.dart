@@ -7,7 +7,6 @@ const daniel = InsuranceProfile(
   beihilfeRatePercent: 50,
   beihilfeAnnualDeductible: Euro.cents(18000),
   expectedPremiumRefund: Euro.cents(61500),
-  pkvName: 'Debeka',
 );
 
 Invoice inv(

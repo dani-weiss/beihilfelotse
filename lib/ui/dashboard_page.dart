@@ -63,7 +63,7 @@ class DashboardPage extends StatelessWidget {
               help: HelpTopic.deductible),
           _DeductibleBar(summary: s, profile: profile),
           const SizedBox(height: 24),
-          _SectionTitle('${profile.pkvName}: Einreichen oder Rückerstattung?',
+          _SectionTitle('PKV: Einreichen oder Rückerstattung?',
               help: HelpTopic.premiumRefund),
           _PkvComparison(summary: s, profile: profile),
         ],
@@ -199,7 +199,7 @@ class _KpiGrid extends StatelessWidget {
           s.invoices.length == 1 ? '1 Rechnung' : '${s.invoices.length} Rechnungen'),
       ('Beihilfe erwartet', formatEuro(s.beihilfeExpectedTotal),
           'nach Abzug der Pauschale'),
-      (profile.pkvName, formatEuro(s.pkvBestCaseTotal),
+      ('PKV', formatEuro(s.pkvBestCaseTotal),
           s.pkvSubmissionPaysOff
               ? 'Erstattung bei Einreichung'
               : 'Beitragsrückerstattung'),
@@ -267,7 +267,7 @@ class _RecommendationCard extends StatelessWidget {
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: () => _confirmSubmitAll(context),
-                  child: Text('Als bei ${payerLabel(rec.payer, profile)} '
+                  child: Text('Als bei ${payerDative(rec.payer)} '
                       'eingereicht markieren'),
                 ),
               ),
@@ -287,7 +287,7 @@ class _RecommendationCard extends StatelessWidget {
 
   Future<void> _confirmSubmitAll(BuildContext context) async {
     final state = AppScope.read(context);
-    final who = payerLabel(rec.payer, profile);
+    final who = payerDative(rec.payer);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
