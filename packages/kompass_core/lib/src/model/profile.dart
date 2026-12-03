@@ -1,0 +1,73 @@
+import 'money.dart';
+
+/// Wie lange man Zeit hat, eine Rechnung bei der Beihilfe einzureichen.
+/// Die Frist unterscheidet sich je Dienstherr (Bund: 3 Jahre nach
+/// Rechnungsdatum, § 54 BBhV; viele Länder 1–2 Jahre).
+class ClaimDeadline {
+  const ClaimDeadline.months(this.months, {this.from = DeadlineStart.invoiceDate});
+
+  /// Fristen "2 Kalenderjahre": Ende des übernächsten Kalenderjahres.
+  const ClaimDeadline.calendarYears(int years)
+      : months = years * 12,
+        from = DeadlineStart.endOfYear;
+
+  final int months;
+  final DeadlineStart from;
+
+  DateTime deadlineFor(DateTime invoiceDate) {
+    switch (from) {
+      case DeadlineStart.invoiceDate:
+        return DateTime(invoiceDate.year, invoiceDate.month + months, invoiceDate.day);
+      case DeadlineStart.endOfYear:
+        return DateTime(invoiceDate.year + months ~/ 12, 12, 31);
+    }
+  }
+}
+
+enum DeadlineStart { invoiceDate, endOfYear }
+
+/// Einstellungen einer Person (Daniel, Schwester, Kind, ...).
+/// Alle Werte sind bewusst konfigurierbar, weil sie je Dienstherr, Tarif
+/// und Lebenssituation verschieden sind.
+class InsuranceProfile {
+  const InsuranceProfile({
+    required this.id,
+    required this.name,
+    this.beihilfeRatePercent = 50,
+    int? pkvRatePercent,
+    this.beihilfeAnnualDeductible = Euro.zero,
+    this.beihilfeMinimumClaim = Euro.zero,
+    this.beihilfeDeadline = const ClaimDeadline.months(36),
+    this.pkvName = 'PKV',
+    this.expectedPremiumRefund = Euro.zero,
+    this.reminderLeadDays = 60,
+  }) : pkvRatePercent = pkvRatePercent ?? 100 - beihilfeRatePercent;
+
+  final String id;
+  final String name;
+
+  /// Bemessungssatz der Beihilfe, z. B. 50 oder 70.
+  final int beihilfeRatePercent;
+
+  /// Anteil, den der Beihilfetarif der PKV übernimmt (meist Rest auf 100 %).
+  final int pkvRatePercent;
+
+  /// Kostendämpfungspauschale / Selbstbehalt der Beihilfe pro Kalenderjahr.
+  /// Wird vom Beihilfeanspruch abgezogen (nicht vom Rechnungsbetrag).
+  final Euro beihilfeAnnualDeductible;
+
+  /// Mindestbetrag der Aufwendungen, ab dem ein Antrag gestellt werden kann
+  /// bzw. sollte (bei manchen Beihilfestellen vorgeschrieben).
+  final Euro beihilfeMinimumClaim;
+
+  final ClaimDeadline beihilfeDeadline;
+
+  final String pkvName;
+
+  /// Erwartete Beitragsrückerstattung der PKV, wenn im Jahr keine Leistungen
+  /// in Anspruch genommen werden.
+  final Euro expectedPremiumRefund;
+
+  /// Wie viele Tage vor Fristablauf erinnert werden soll.
+  final int reminderLeadDays;
+}
