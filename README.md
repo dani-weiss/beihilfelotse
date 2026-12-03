@@ -37,3 +37,17 @@ cd packages/lotse_core
 fvm dart pub get
 fvm dart test
 ```
+
+## iOS-Builds mit Xcode Cloud (TestFlight)
+
+`ios/ci_scripts/ci_post_clone.sh` installiert Flutter in der Version aus
+`.fvmrc`, erzeugt die Xcode-Konfiguration mit der Build-Nummer von Xcode
+Cloud (`CI_BUILD_NUMBER`) und führt `pod install` aus. Den Workflow selbst
+legt man in Xcode an (Product > Xcode Cloud > Create Workflow):
+
+- Start: Änderungen am Branch `main`, nur bei Dateien unter `lib/`, `ios/`,
+  `packages/` und `pubspec.*`
+- Aktion: Archive, Plattform iOS, Scheme `Runner`, Vorbereitung „TestFlight
+  (Internal Testing Only)“
+- Nachher: TestFlight Internal Testing mit der eigenen Testgruppe
+
