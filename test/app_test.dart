@@ -116,7 +116,7 @@ void main() {
 
     // Saldo jetzt mit 700 € BRE für 2026.
     expect(find.text('460,00 €'), findsOneWidget);
-    expect(find.text('BRE 2026 ändern'), findsOneWidget);
+    expect(find.text('Eigener Wert für 2026.'), findsOneWidget);
     final saved = (await repo.loadProfiles()).single;
     expect(saved.premiumRefundByYear, {2026: const Euro.cents(70000)});
     expect(saved.expectedPremiumRefund, const Euro.cents(61500));
@@ -232,7 +232,7 @@ void main() {
           ],
         ]));
 
-    await tester.tap(find.byTooltip('Bescheid scannen'));
+    await tester.tap(find.byTooltip('Bescheid erfassen'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Fotografieren'));
     await tester.pumpAndSettle();
@@ -279,5 +279,63 @@ void main() {
     await tester.pumpAndSettle();
     expect(reminders.current, isEmpty);
     expect(find.text('Keine geplant'), findsOneWidget);
+  });
+
+  testWidgets('Ungespeicherte Änderungen, Löschen mit Rückgängig, Duplikat',
+      (tester) async {
+    final n = DateTime.now();
+    final today = DateTime(n.year, n.month, n.day);
+    final repo = InMemoryRepository(profiles: [
+      daniel
+    ], invoices: [
+      inv('a', 50),
+      Invoice(
+        id: 'heute',
+        personId: 'daniel',
+        treatmentDate: today,
+        invoiceDate: today,
+        provider: 'Praxis heute',
+        amount: const Euro.cents(7700),
+      ),
+    ]);
+    await pumpApp(tester, repo);
+    await tester.tap(find.byIcon(Icons.receipt_long_outlined));
+    await tester.pumpAndSettle();
+
+    // Ändern und zurück: Rückfrage.
+    await tester.tap(find.text('Praxis a'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byKey(const Key('invoice-provider')), 'Praxis neu');
+    await tester.pump();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Änderungen verwerfen?'), findsOneWidget);
+    await tester.tap(find.text('Verwerfen'));
+    await tester.pumpAndSettle();
+    expect(find.text('Praxis a'), findsOneWidget);
+
+    // Löschen und rückgängig machen.
+    await tester.tap(find.text('Praxis a'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Löschen'));
+    await tester.pumpAndSettle();
+    expect((await repo.loadInvoices()).map((i) => i.id), ['heute']);
+    await tester.tap(find.text('Rückgängig'));
+    await tester.pumpAndSettle();
+    expect(await repo.loadInvoices(), hasLength(2));
+
+    // Gleicher Betrag am gleichen Tag: Hinweis auf Duplikat.
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byKey(const Key('invoice-provider')), 'Praxis b');
+    await tester.enterText(find.byKey(const Key('invoice-amount')), '77');
+    await tester.tap(find.byKey(const Key('invoice-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('Schon erfasst?'), findsOneWidget);
+    await tester.tap(find.text('Trotzdem speichern'));
+    await tester.pumpAndSettle();
+    expect(await repo.loadInvoices(), hasLength(3));
   });
 }

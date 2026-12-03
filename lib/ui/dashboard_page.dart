@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:lotse_core/lotse_core.dart';
 
 import '../state/app_state.dart';
+import 'decision_scan_page.dart';
 import 'format.dart';
+import 'help.dart';
+import 'invoice_form_page.dart';
 
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
@@ -26,6 +29,7 @@ class DashboardPage extends StatelessWidget {
           children: [
             Text('Behandlungsjahr',
                 style: Theme.of(context).textTheme.titleMedium),
+            const HelpButton(HelpTopic.year),
             const Spacer(),
             DropdownButton<int>(
               value: state.selectedYear,
@@ -38,31 +42,147 @@ class DashboardPage extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        _KpiGrid(summary: s, profile: profile),
-        const SizedBox(height: 16),
-        for (final r in recs) _RecommendationCard(rec: r, profile: profile),
-        const SizedBox(height: 16),
-        _SectionTitle('Kosten pro Monat'),
-        SizedBox(height: 200, child: _MonthlyChart(summary: s)),
-        const SizedBox(height: 24),
-        _SectionTitle('Beihilfe'),
-        _DeductibleBar(summary: s, profile: profile),
-        const SizedBox(height: 24),
-        _SectionTitle('${profile.pkvName}: Einreichen oder Rückerstattung?'),
-        _PkvComparison(summary: s, profile: profile),
+        if (s.invoices.isEmpty && s.beihilfeInvoices.isEmpty)
+          const _EmptyYear()
+        else ...[
+          _BalanceCard(summary: s),
+          const SizedBox(height: 8),
+          _KpiGrid(summary: s, profile: profile),
+          if (s.outstanding.isPositive) ...[
+            const SizedBox(height: 8),
+            _OutstandingCard(summary: s),
+          ],
+          const SizedBox(height: 16),
+          _SectionTitle('Was jetzt?'),
+          for (final r in recs) _RecommendationCard(rec: r, profile: profile),
+          const SizedBox(height: 16),
+          _SectionTitle('Kosten pro Monat'),
+          SizedBox(height: 200, child: _MonthlyChart(summary: s)),
+          const SizedBox(height: 24),
+          _SectionTitle('Beihilfe und Kostendämpfungspauschale',
+              help: HelpTopic.deductible),
+          _DeductibleBar(summary: s, profile: profile),
+          const SizedBox(height: 24),
+          _SectionTitle('${profile.pkvName}: Einreichen oder Rückerstattung?',
+              help: HelpTopic.premiumRefund),
+          _PkvComparison(summary: s, profile: profile),
+        ],
       ],
     );
   }
 }
 
 class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
+  const _SectionTitle(this.text, {this.help});
   final String text;
+  final HelpTopic? help;
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+        padding: EdgeInsets.only(bottom: help == null ? 8 : 0),
+        child: Row(
+          children: [
+            Flexible(
+              child: Text(text,
+                  style: Theme.of(context).textTheme.titleMedium),
+            ),
+            if (help != null) HelpButton(help!),
+          ],
+        ),
+      );
+}
+
+/// Noch keine Rechnungen im gewählten Jahr.
+class _EmptyYear extends StatelessWidget {
+  const _EmptyYear();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Noch keine Rechnungen in diesem Jahr',
+                style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            const Text('Fotografiere eine Rechnung oder wähle ein PDF. Die '
+                'App liest Betrag, Datum und Praxis aus und rechnet dann aus, '
+                'wann sich das Einreichen bei Beihilfe und PKV lohnt.'),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                      builder: (_) => const InvoiceFormPage())),
+              icon: const Icon(Icons.add),
+              label: const Text('Erste Rechnung erfassen'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Das wichtigste Ergebnis groß und mit Erklärung.
+class _BalanceCard extends StatelessWidget {
+  const _BalanceCard({required this.summary});
+  final YearSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final balance = summary.bestCaseBalance;
+    final scheme = theme.colorScheme;
+    return Card(
+      margin: EdgeInsets.zero,
+      color: balance.isNegative
+          ? scheme.errorContainer
+          : scheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 4, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text('Ergebnis ${summary.year}',
+                      style: theme.textTheme.labelLarge),
+                ),
+                const HelpButton(HelpTopic.balance),
+              ],
+            ),
+            Text(formatEuro(balance), style: theme.textTheme.headlineMedium),
+            Text(balance.isNegative
+                ? 'Du zahlst voraussichtlich drauf.'
+                : 'Du bekommst voraussichtlich mehr zurück, als die '
+                    'Rechnungen kosten.'),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Eingereichtes ohne Bescheid, mit direktem Weg zum Scannen.
+class _OutstandingCard extends StatelessWidget {
+  const _OutstandingCard({required this.summary});
+  final YearSummary summary;
+
+  @override
+  Widget build(BuildContext context) => Card(
+        margin: EdgeInsets.zero,
+        child: ListTile(
+          leading: const Icon(Icons.mark_email_unread_outlined),
+          title: Text('${formatEuro(summary.outstanding)} warten auf Bescheid'),
+          subtitle: const Text('Bescheid da? Fotografieren und zuordnen.'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => const DecisionScanPage())),
+        ),
       );
 }
 
@@ -74,19 +194,20 @@ class _KpiGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = summary;
-    final balance = s.bestCaseBalance;
     final tiles = [
-      ('Rechnungen', formatEuro(s.total), '${s.invoices.length} Stück'),
+      ('Rechnungen', formatEuro(s.total),
+          s.invoices.length == 1 ? '1 Rechnung' : '${s.invoices.length} Rechnungen'),
       ('Beihilfe erwartet', formatEuro(s.beihilfeExpectedTotal),
-          'nach Pauschale'),
+          'nach Abzug der Pauschale'),
       (profile.pkvName, formatEuro(s.pkvBestCaseTotal),
-          s.pkvSubmissionPaysOff ? 'Erstattung' : 'Beitragsrückerstattung'),
-      ('Ausstehend', formatEuro(s.outstanding), 'eingereicht, ohne Bescheid'),
-      ('Saldo', formatEuro(balance),
-          balance.isNegative ? 'du zahlst drauf' : 'du bekommst heraus'),
+          s.pkvSubmissionPaysOff
+              ? 'Erstattung bei Einreichung'
+              : 'Beitragsrückerstattung'),
     ];
     return LayoutBuilder(builder: (context, c) {
-      final width = (c.maxWidth - 8) / 2;
+      // Drei Kacheln nebeneinander, auf schmalen Geräten untereinander.
+      final perRow = c.maxWidth < 340 ? 1 : (c.maxWidth < 520 ? 2 : 3);
+      final width = (c.maxWidth - 8 * (perRow - 1)) / perRow;
       return Wrap(
         spacing: 8,
         runSpacing: 8,
@@ -146,13 +267,22 @@ class _RecommendationCard extends StatelessWidget {
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: () => _confirmSubmitAll(context),
-                  child: const Text('Alle offenen als eingereicht markieren'),
+                  child: Text('Als bei ${payerLabel(rec.payer, profile)} '
+                      'eingereicht markieren'),
                 ),
               ),
           ],
         ),
       ),
     );
+  }
+
+  String _openText(AppState state) {
+    final open = state.summary!.openFor(rec.payer).toList();
+    final sum = Euro.sum(open.map((i) => i.amount));
+    return open.length == 1
+        ? '1 offene Rechnung (${formatEuro(sum)})'
+        : '${open.length} offene Rechnungen (${formatEuro(sum)})';
   }
 
   Future<void> _confirmSubmitAll(BuildContext context) async {
@@ -162,8 +292,9 @@ class _RecommendationCard extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text('Bei $who eingereicht?'),
-        content: Text('Alle offenen Rechnungen aus ${state.selectedYear} '
-            'werden mit heutigem Datum als eingereicht markiert.'),
+        content: Text('${_openText(state)} werden mit heutigem Datum als '
+            'bei $who eingereicht markiert. Du kannst das bei jeder Rechnung '
+            'wieder ändern.'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
@@ -351,16 +482,20 @@ class _PkvComparison extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         bar('Anteil Rechnungen', share, scheme.primary),
-        bar('Rückerstattung ${summary.year}', refund, scheme.tertiary),
+        bar('Rückerstattung', refund, scheme.tertiary),
+        Text(
+          profile.premiumRefundByYear.containsKey(summary.year)
+              ? 'Eigener Wert für ${summary.year}.'
+              : 'Standardwert aus dem Profil.',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
             key: const Key('edit-refund-year'),
             onPressed: () => _editRefund(context),
             icon: const Icon(Icons.edit_outlined, size: 18),
-            label: Text(profile.premiumRefundByYear.containsKey(summary.year)
-                ? 'BRE ${summary.year} ändern'
-                : 'BRE ${summary.year} eintragen (sonst Standardwert)'),
+            label: Text('Rückerstattung für ${summary.year} anpassen'),
           ),
         ),
         if (summary.premiumRefundAlreadyLost)

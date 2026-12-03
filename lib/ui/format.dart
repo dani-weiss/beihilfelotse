@@ -84,3 +84,22 @@ IconData recommendationIcon(RecommendedAction a) => switch (a) {
       RecommendedAction.withhold => Icons.savings,
       RecommendedAction.nothing => Icons.check_circle_outline,
     };
+
+/// Verständliche Fehlermeldung statt technischer Ausnahme.
+String friendlyScanError(Object e) {
+  final text = e.toString().toLowerCase();
+  if (text.contains('camera_access_denied')) {
+    return 'Kein Zugriff auf die Kamera. Bitte in den Einstellungen des '
+        'Telefons erlauben.';
+  }
+  if (text.contains('photo_access_denied')) {
+    return 'Kein Zugriff auf die Fotos. Bitte in den Einstellungen des '
+        'Telefons erlauben.';
+  }
+  if (text.contains('password') || text.contains('pdf')) {
+    return 'Das PDF ließ sich nicht lesen (evtl. passwortgeschützt). '
+        'Ein Foto der Rechnung geht immer.';
+  }
+  return 'Das Dokument konnte nicht gelesen werden. Bitte noch einmal '
+      'versuchen oder die Werte von Hand eintragen.';
+}
