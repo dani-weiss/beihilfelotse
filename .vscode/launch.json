@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "beihilfelotse (iOS Simulator)",
+      "type": "dart",
+      "request": "launch",
+      "deviceId": "iPhone",
+      "flutterMode": "debug"
+    },
+    {
+      "name": "beihilfelotse (iOS Simulator, profile)",
+      "type": "dart",
+      "request": "launch",
+      "deviceId": "iPhone",
+      "flutterMode": "profile"
+    }
+  ]
+}

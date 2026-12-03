@@ -5,3 +5,5 @@ analyzer:
     # Das Kern-Paket hat eigene Abhängigkeiten und eigene Analyse (CI-Job lotse_core).
     - packages/**
     - build/**
+    - android/**
+    - ios/**
