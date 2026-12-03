@@ -1,0 +1,29 @@
+name: ios
+
+# macOS-Minuten zählen bei privaten Repos zehnfach. Deshalb nur bei Pull
+# Requests, die iOS-Code oder Plugins ändern. Die TestFlight-Builds macht
+# Xcode Cloud nach dem Merge auf main.
+on:
+  pull_request:
+    paths:
+      - 'ios/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.github/workflows/ios.yml'
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.1
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build ios --simulator --debug
