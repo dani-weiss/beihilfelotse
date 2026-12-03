@@ -474,14 +474,14 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
             ),
             const SizedBox(height: 24),
             _ClaimEditor(
-              title: payerLabel(Payer.beihilfe, profile),
+              title: payerLabel(Payer.beihilfe),
               claim: _beihilfe,
               expected: euro?.percent(profile.beihilfeRatePercent),
               onChanged: (c) => setState(() => _beihilfe = c),
             ),
             const SizedBox(height: 16),
             _ClaimEditor(
-              title: payerLabel(Payer.pkv, profile),
+              title: payerLabel(Payer.pkv),
               claim: _pkv,
               expected: euro?.percent(profile.pkvRatePercent),
               onChanged: (c) => setState(() => _pkv = c),

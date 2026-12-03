@@ -1,3 +1,4 @@
+import 'dienstherr.dart';
 import 'decision.dart';
 import 'invoice.dart';
 import 'money.dart';
@@ -48,7 +49,7 @@ Json profileToJson(InsuranceProfile p) => {
         'from': p.beihilfeDeadline.from.name,
       },
       'deductibleYearBasis': p.deductibleYearBasis.name,
-      'pkvName': p.pkvName,
+      if (p.dienstherr != null) 'dienstherr': p.dienstherr!.name,
       'expectedPremiumRefund': p.expectedPremiumRefund.cents,
       'premiumRefundByYear': {
         for (final e in p.premiumRefundByYear.entries) '${e.key}': e.value.cents,
@@ -74,7 +75,7 @@ InsuranceProfile profileFromJson(Json j) {
         : ClaimDeadline.months(months),
     deductibleYearBasis: _enum(DeductibleYearBasis.values,
         j['deductibleYearBasis'], DeductibleYearBasis.treatmentYear),
-    pkvName: (j['pkvName'] as String?) ?? 'PKV',
+    dienstherr: _dienstherr(j, from, months),
     expectedPremiumRefund: _euro(j['expectedPremiumRefund'] ?? 0),
     premiumRefundByYear: {
       for (final e in ((j['premiumRefundByYear'] as Map?) ?? const {}).entries)
@@ -83,6 +84,21 @@ InsuranceProfile profileFromJson(Json j) {
     reminderLeadDays: (j['reminderLeadDays'] as num?)?.toInt() ?? 60,
     remindersEnabled: (j['remindersEnabled'] as bool?) ?? true,
   );
+}
+
+/// Ältere Profile haben kein Feld `dienstherr`; damals gab es nur BW, Bund
+/// und „anderer“, erkennbar an der Frist.
+Dienstherr? _dienstherr(Json j, DeadlineStart from, int months) {
+  final name = j['dienstherr'];
+  if (name is String) {
+    for (final d in Dienstherr.values) {
+      if (d.name == name) return d;
+    }
+    return null;
+  }
+  if (from == DeadlineStart.endOfYear) return Dienstherr.badenWuerttemberg;
+  if (months == 36) return Dienstherr.bund;
+  return null;
 }
 
 // -------------------------------------------------------------------- Claim

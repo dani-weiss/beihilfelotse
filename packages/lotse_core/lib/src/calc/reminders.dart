@@ -188,7 +188,7 @@ List<PlannedReminder> planReminders({
           p,
           '$y',
           nextNudge(anchor),
-          '${p.pkvName} einreichen ($y)',
+          'Bei der PKV einreichen ($y)',
           '$who: $why. Einreichen bringt etwa ${r.expectedGain}.',
         );
       } else if (r.action == RecommendedAction.wait &&
@@ -198,8 +198,8 @@ List<PlannedReminder> planReminders({
           p,
           '$y',
           at(DateTime(y + 1, 1, 10)),
-          '${p.pkvName}: Jahr $y abschließen',
-          '$who: Offene Rechnungen von $y (${p.pkvName}-Anteil '
+          'PKV: Jahr $y abschließen',
+          '$who: Offene Rechnungen von $y (PKV-Anteil '
               '${s.pkvShareNotSubmitted}) liegen unter der '
               'Beitragsrückerstattung von ${s.premiumRefund}. '
               'Zurückhalten oder doch einreichen?',

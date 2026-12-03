@@ -199,7 +199,7 @@ class _DecisionScanPageState extends State<DecisionScanPage> {
           SegmentedButton<Payer>(
             segments: [
               const ButtonSegment(value: Payer.beihilfe, label: Text('Beihilfe')),
-              ButtonSegment(value: Payer.pkv, label: Text(profile.pkvName)),
+              ButtonSegment(value: Payer.pkv, label: Text('PKV')),
             ],
             selected: {_payer},
             onSelectionChanged: (s) => _changePayer(s.first),

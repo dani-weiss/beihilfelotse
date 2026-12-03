@@ -9,7 +9,6 @@ void main() {
       id: 'p1',
       name: 'Daniel',
       expectedPremiumRefund: Euro.cents(61500),
-      pkvName: 'Debeka',
     );
     final invoice = Invoice(
       id: 'i1',
@@ -53,7 +52,7 @@ void main() {
 
     final p = back.profiles.single;
     expect(p.name, 'Daniel');
-    expect(p.pkvName, 'Debeka');
+    expect(p.dienstherr, Dienstherr.badenWuerttemberg);
     expect(p.beihilfeAnnualDeductible, const Euro.cents(18000));
     expect(p.deductibleYearBasis, DeductibleYearBasis.invoiceYear);
     expect(p.beihilfeDeadline.deadlineFor(DateTime(2026, 5, 22)),

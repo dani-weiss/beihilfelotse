@@ -13,12 +13,13 @@ enum HelpTopic {
   ),
   deductible(
     'Kostendämpfungspauschale',
-    'Ein jährlicher Betrag, den die Beihilfe von deinem Anspruch abzieht '
-        '(in Baden-Württemberg je nach Besoldungsgruppe, z. B. 180 €). '
-        'Solange dein Beihilfe-Anteil darunter liegt, zahlt die Beihilfe '
-        'nichts. Deshalb lohnt sich das Einreichen erst darüber. In '
-        'Baden-Württemberg zählt das Jahr, in dem die Rechnung gestellt '
-        'wurde.',
+    'Ein jährlicher Betrag, den die Beihilfe von deinem Anspruch abzieht. '
+        'Es gibt sie nur in einigen Ländern, z. B. Baden-Württemberg, '
+        'Rheinland-Pfalz, Saarland und Schleswig-Holstein, und ihre Höhe '
+        'hängt von der Besoldungsgruppe ab. Solange dein Beihilfe-Anteil '
+        'darunter liegt, zahlt die Beihilfe nichts. Deshalb lohnt sich das '
+        'Einreichen erst darüber. In Baden-Württemberg und Rheinland-Pfalz '
+        'zählt das Jahr, in dem die Rechnung gestellt wurde.',
   ),
   premiumRefund(
     'Beitragsrückerstattung (BRE)',
@@ -31,9 +32,10 @@ enum HelpTopic {
   ),
   deadline(
     'Antragsfrist der Beihilfe',
-    'Nach Ablauf der Frist verfällt der Anspruch. In Baden-Württemberg endet '
-        'sie mit dem zweiten Kalenderjahr nach dem Jahr der Rechnung, beim '
-        'Bund drei Jahre nach dem Rechnungsdatum. Die App erinnert dich '
+    'Nach Ablauf der Frist verfällt der Anspruch. Sie ist je nach '
+        'Dienstherr ein bis drei Jahre lang, z. B. beim Bund drei Jahre nach '
+        'dem Rechnungsdatum, in Baden-Württemberg bis zum Ende des zweiten '
+        'Kalenderjahres nach dem Jahr der Rechnung. Die App erinnert dich '
         'rechtzeitig.',
   ),
   outstanding(
@@ -47,7 +49,7 @@ enum HelpTopic {
     'Die Übersicht rechnet nach Behandlungsjahr, weil die '
         'Beitragsrückerstattung der PKV daran hängt. Die '
         'Kostendämpfungspauschale zählt je nach Dienstherr nach Rechnungsjahr '
-        '(Baden-Württemberg) oder Behandlungsjahr.',
+        '(z. B. Baden-Württemberg, Rheinland-Pfalz) oder Behandlungsjahr.',
   );
 
   const HelpTopic(this.title, this.text);
