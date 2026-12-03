@@ -14,8 +14,8 @@ Beitragsrückerstattung? Alle Daten bleiben lokal auf dem Gerät.
 ## Plan
 
 1. Fachlogik und Datenmodell ✔
-2. App-Grundgerüst: manuelle Erfassung, verschlüsselte lokale DB, Dashboard
-3. Fotografieren und On-Device-Texterkennung für Rechnungen und Bescheide
+2. App-Grundgerüst: manuelle Erfassung, verschlüsselte lokale DB, Dashboard ✔
+3. Fotografieren und On-Device-Texterkennung für Rechnungen und Bescheide ✔
 4. Erinnerungen, Test über TestFlight und Play Internal Testing
 
 ## App einrichten

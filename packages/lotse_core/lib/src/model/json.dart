@@ -24,6 +24,9 @@ DateTime? _parseDateOpt(Object? v) => v == null ? null : _parseDate(v);
 Euro _euro(Object? v) => Euro.cents((v as num).toInt());
 Euro? _euroOpt(Object? v) => v == null ? null : _euro(v);
 
+List<String> _strings(Object? v) =>
+    v == null ? const [] : (v as List<Object?>).cast<String>().toList();
+
 T _enum<T extends Enum>(List<T> values, Object? name, T fallback) {
   for (final v in values) {
     if (v.name == name) return v;
@@ -112,6 +115,7 @@ Json invoiceToJson(Invoice i) => {
       if (i.note != null) 'note': i.note,
       'beihilfe': claimToJson(i.beihilfe),
       'pkv': claimToJson(i.pkv),
+      if (i.attachments.isNotEmpty) 'attachments': i.attachments,
     };
 
 Invoice invoiceFromJson(Json j) {
@@ -134,6 +138,7 @@ Invoice invoiceFromJson(Json j) {
     note: j['note'] as String?,
     beihilfe: claimFromJson(j['beihilfe']),
     pkv: claimFromJson(j['pkv']),
+    attachments: _strings(j['attachments']),
   );
 }
 
@@ -152,6 +157,7 @@ Json decisionToJson(ReimbursementDecision d) => {
             if (l.reason != null) 'reason': l.reason,
           },
       ],
+      if (d.attachments.isNotEmpty) 'attachments': d.attachments,
     };
 
 ReimbursementDecision decisionFromJson(Json j) => ReimbursementDecision(
@@ -170,6 +176,7 @@ ReimbursementDecision decisionFromJson(Json j) => ReimbursementDecision(
             );
           }(),
       ],
+      attachments: _strings(j['attachments']),
     );
 
 // ------------------------------------------------------------------- Backup

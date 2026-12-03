@@ -73,6 +73,7 @@ class Invoice {
     this.note,
     this.beihilfe = const Claim(),
     this.pkv = const Claim(),
+    this.attachments = const [],
   });
 
   final String id;
@@ -100,6 +101,10 @@ class Invoice {
   final Claim beihilfe;
   final Claim pkv;
 
+  /// Dateinamen gespeicherter Fotos (Rechnung, Rezept ...), relativ zum
+  /// Anhangsordner der App.
+  final List<String> attachments;
+
   int get year => treatmentDate.year;
 
   Claim claimFor(Payer payer) => payer == Payer.beihilfe ? beihilfe : pkv;
@@ -116,5 +121,6 @@ class Invoice {
         note: note,
         beihilfe: payer == Payer.beihilfe ? claim : beihilfe,
         pkv: payer == Payer.pkv ? claim : pkv,
+        attachments: attachments,
       );
 }

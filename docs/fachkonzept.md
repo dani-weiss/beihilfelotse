@@ -47,6 +47,26 @@ Bescheide (`applyDecision`): Jede Zeile wird einer Rechnung zugeordnet und
 mit dem erwarteten Anteil verglichen. Daraus folgt der Status voll erstattet,
 teilweise erstattet oder abgelehnt, plus der gekürzte Betrag.
 
+## Fotografieren und Erkennen
+
+Die Texterkennung läuft mit Google ML Kit vollständig auf dem Gerät.
+Fotos liegen im privaten Dokumentenordner der App (`anhaenge/`).
+
+- **Rechnung** (`parseInvoiceText`): Betrag über Stichwörter wie
+  „Rechnungsbetrag“ oder „Gesamtbetrag“, sonst der größte Betrag.
+  Rechnungsdatum über „Rechnungsdatum“, sonst das späteste Datum.
+  Behandlungsdatum über „Behandlungsdatum“ o. Ä., sonst das früheste Datum
+  (Geburts- und Fälligkeitsdaten werden ignoriert). Arzt: erste Zeile mit
+  „Dr.“, „Praxis“, „Apotheke“ usw. Fremdwährung über ISO-Code oder „$U“.
+- **Bescheid** (`parseDecisionText`): Jede Zeile mit Datum und Betrag ist
+  eine Position. Der erste Betrag ist der Rechnungsbetrag, der letzte die
+  Erstattung. Tabellenspalten, die ML Kit getrennt liefert, werden über die
+  Zeilenhöhe wieder zusammengesetzt (`reconstructRows`).
+- **Zuordnung** (`matchDecision`): gleicher Betrag (±1 Cent), dann
+  bevorzugt „eingereicht“ und das nächstliegende Datum.
+
+Alle erkannten Werte sind Vorschläge und werden vor dem Speichern angezeigt.
+
 ## Bewusste Vereinfachungen (bitte prüfen)
 
 1. Die Pauschale wird je nach Einstellung pro **Behandlungsjahr** oder pro

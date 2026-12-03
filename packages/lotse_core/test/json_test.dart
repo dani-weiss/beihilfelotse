@@ -22,6 +22,7 @@ void main() {
           const ForeignAmount(currency: 'UYU', amount: 917, unitsPerEuro: 45.83),
       paidOn: DateTime(2026, 5, 23),
       note: 'scannen',
+      attachments: const ['a1.jpg', 'a2.jpg'],
       beihilfe: Claim(
         status: ClaimStatus.partiallyReimbursed,
         submittedOn: DateTime(2026, 6, 1),
@@ -64,6 +65,7 @@ void main() {
     expect(i.amount, const Euro.cents(2001));
     expect(i.foreignAmount!.currency, 'UYU');
     expect(i.note, 'scannen');
+    expect(i.attachments, ['a1.jpg', 'a2.jpg']);
     expect(i.beihilfe.status, ClaimStatus.partiallyReimbursed);
     expect(i.beihilfe.reimbursed, const Euro.cents(800));
     expect(i.pkv.status, ClaimStatus.open);

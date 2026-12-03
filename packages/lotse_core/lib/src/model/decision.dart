@@ -8,12 +8,16 @@ class ReimbursementDecision {
     required this.payer,
     required this.date,
     required this.lines,
+    this.attachments = const [],
   });
 
   final String id;
   final Payer payer;
   final DateTime date;
   final List<DecisionLine> lines;
+
+  /// Dateinamen der fotografierten Bescheidseiten.
+  final List<String> attachments;
 
   Euro get totalReimbursed => Euro.sum(lines.map((l) => l.reimbursed));
 }
