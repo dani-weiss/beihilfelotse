@@ -1,5 +1,5 @@
 name: lotse_core
-description: Datenmodell und Rechenlogik für Beihilfe-Lotse (reines Dart, ohne Flutter).
+description: Datenmodell und Rechenlogik für Beihilfelotse (reines Dart, ohne Flutter).
 version: 0.1.0
 publish_to: none
 

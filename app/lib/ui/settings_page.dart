@@ -114,7 +114,7 @@ class SettingsPage extends StatelessWidget {
     await file.writeAsString(json);
     await SharePlus.instance.share(ShareParams(
       files: [XFile(file.path, mimeType: 'application/json')],
-      subject: 'Beihilfe-Lotse Sicherung $stamp',
+      subject: 'Beihilfelotse Sicherung $stamp',
     ));
   }
 }

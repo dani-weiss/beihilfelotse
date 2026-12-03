@@ -115,7 +115,7 @@ class _Welcome extends StatelessWidget {
             children: [
               Icon(Icons.sailing, size: 64, color: theme.colorScheme.primary),
               const SizedBox(height: 16),
-              Text('Willkommen beim Beihilfe-Lotsen',
+              Text('Willkommen beim Beihilfelotsen',
                   style: theme.textTheme.headlineSmall,
                   textAlign: TextAlign.center),
               const SizedBox(height: 12),

@@ -35,7 +35,7 @@ Future<void> pumpApp(WidgetTester tester, Repository repo) async {
 void main() {
   testWidgets('Ohne Personen: Willkommen, Person anlegen', (tester) async {
     await pumpApp(tester, InMemoryRepository());
-    expect(find.text('Willkommen beim Beihilfe-Lotsen'), findsOneWidget);
+    expect(find.text('Willkommen beim Beihilfelotsen'), findsOneWidget);
 
     await tester.tap(find.text('Person anlegen'));
     await tester.pumpAndSettle();

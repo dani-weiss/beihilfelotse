@@ -197,7 +197,7 @@ class Backup {
 
   factory Backup.fromJson(Json j) {
     if (j['app'] != 'beihilfelotse') {
-      throw const FormatException('Keine Beihilfe-Lotse-Sicherung');
+      throw const FormatException('Keine Beihilfelotse-Sicherung');
     }
     final version = (j['schemaVersion'] as num?)?.toInt() ?? 0;
     if (version > jsonSchemaVersion) {

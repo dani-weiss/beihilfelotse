@@ -42,7 +42,7 @@ class _BeihilfeLotseAppState extends State<BeihilfeLotseApp> {
     return AppScope(
       state: _state,
       child: MaterialApp(
-        title: 'Beihilfe-Lotse',
+        title: 'Beihilfelotse',
         debugShowCheckedModeBanner: false,
         locale: const Locale('de', 'DE'),
         supportedLocales: const [Locale('de', 'DE')],

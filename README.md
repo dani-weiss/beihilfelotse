@@ -1,4 +1,4 @@
-# Beihilfe-Lotse
+# Beihilfelotse
 
 Flutter-App (Android, iOS), mit der Beamte ihre Arztrechnungen verwalten:
 Was ist bei Beihilfe und PKV eingereicht, was wurde erstattet, und wann

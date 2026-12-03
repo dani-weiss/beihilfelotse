@@ -1,4 +1,4 @@
-# Fachkonzept Beihilfe-Lotse
+# Fachkonzept Beihilfelotse
 
 Stand: 3. Dezember 2026. Grundlage sind Daniels bisherige Excel-Liste und
 öffentliche Quellen (unten). Alle Regeln sind in der App pro Person
