@@ -301,7 +301,7 @@ class _RowCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
-                  'Gekürzt um ${formatEuro(expected! - reimbursed!)}',
+                  'Gekürzt um ${formatEuro(expected - reimbursed)}',
                   style: TextStyle(color: Colors.orange.shade800),
                 ),
               ),

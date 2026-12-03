@@ -162,7 +162,7 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
     final state = AppScope.read(context);
     final navigator = Navigator.of(context);
     await state.deleteInvoice(_orig!.id);
-    for (final f in _orig!.attachments) {
+    for (final f in _orig.attachments) {
       await state.scanner.delete(f);
     }
     navigator.pop();
