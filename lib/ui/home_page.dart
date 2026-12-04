@@ -40,25 +40,11 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         title: Text(titles[_tab]),
         actions: [
-          if (_tab < 2)
-            IconButton(
-              tooltip: 'Bescheid erfassen',
-              icon: const Icon(Icons.document_scanner_outlined),
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => const DecisionScanPage())),
-            ),
+          if (_tab < 2) const _AddMenu(),
           if (_tab < 2) const _PersonSwitcher(),
         ],
       ),
       body: pages[_tab],
-      floatingActionButton: _tab < 2
-          ? FloatingActionButton.extended(
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => const InvoiceFormPage())),
-              icon: const Icon(Icons.add),
-              label: const Text('Rechnung'),
-            )
-          : null,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
@@ -76,6 +62,62 @@ class _HomePageState extends State<HomePage> {
               selectedIcon: Icon(Icons.settings),
               label: 'Einstellungen'),
         ],
+      ),
+    );
+  }
+}
+
+enum _AddChoice { invoice, decision }
+
+/// Einziger Einstieg zum Erfassen: Rechnung oder Bescheid.
+class _AddMenu extends StatelessWidget {
+  const _AddMenu();
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    return PopupMenuButton<_AddChoice>(
+      key: const Key('add-menu'),
+      tooltip: 'Hinzufügen',
+      onSelected: (choice) => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => switch (choice) {
+            _AddChoice.invoice => const InvoiceFormPage(),
+            _AddChoice.decision => const DecisionScanPage(),
+          },
+        ),
+      ),
+      itemBuilder: (_) => const [
+        PopupMenuItem(
+          key: Key('add-invoice'),
+          value: _AddChoice.invoice,
+          child: ListTile(
+            leading: Icon(Icons.receipt_long_outlined),
+            title: Text('Rechnung'),
+            subtitle: Text('Arztrechnung fotografieren oder eingeben'),
+          ),
+        ),
+        PopupMenuItem(
+          key: Key('add-decision'),
+          value: _AddChoice.decision,
+          child: ListTile(
+            leading: Icon(Icons.document_scanner_outlined),
+            title: Text('Bescheid'),
+            subtitle: Text('Bescheid von Beihilfe oder PKV zuordnen'),
+          ),
+        ),
+      ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Row(children: [
+          Icon(Icons.document_scanner_outlined, color: color),
+          const SizedBox(width: 6),
+          Text('Hinzufügen',
+              style: Theme.of(context)
+                  .textTheme
+                  .labelLarge
+                  ?.copyWith(color: color)),
+        ]),
       ),
     );
   }
