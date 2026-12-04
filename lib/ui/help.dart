@@ -8,8 +8,9 @@ enum HelpTopic {
     'Was am Ende des Jahres für dich herauskommt, wenn du so einreichst, '
         'wie die App es empfiehlt: erwartete Beihilfe plus PKV-Erstattung '
         'oder Beitragsrückerstattung, minus alle Rechnungen. '
-        'Versicherungsbeiträge sind nicht eingerechnet. Ein positiver Wert '
-        'heißt: Du bekommst mehr zurück, als die Rechnungen gekostet haben.',
+        'Versicherungsbeiträge sind nicht eingerechnet. Ein Plus entsteht, '
+        'wenn du nicht bei der PKV einreichst und die Beitragsrückerstattung '
+        'höher ist als der PKV-Anteil deiner Rechnungen.',
   ),
   deductible(
     'Kostendämpfungspauschale',
@@ -41,7 +42,7 @@ enum HelpTopic {
   outstanding(
     'Ausstehend',
     'Eingereichte Rechnungen, für die noch kein Bescheid eingetragen ist. '
-        'Kommt ein Bescheid, fotografiere ihn unter „Bescheid erfassen“. Die '
+        'Kommt ein Bescheid, fotografiere ihn über „Hinzufügen“ und „Bescheid“. Die '
         'App ordnet die Positionen den Rechnungen zu und erkennt Kürzungen.',
   ),
   year(

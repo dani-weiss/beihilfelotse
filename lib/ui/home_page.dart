@@ -40,25 +40,11 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         title: Text(titles[_tab]),
         actions: [
-          if (_tab < 2)
-            IconButton(
-              tooltip: 'Bescheid erfassen',
-              icon: const Icon(Icons.document_scanner_outlined),
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => const DecisionScanPage())),
-            ),
+          if (_tab < 2) const _AddMenu(),
           if (_tab < 2) const _PersonSwitcher(),
         ],
       ),
       body: pages[_tab],
-      floatingActionButton: _tab < 2
-          ? FloatingActionButton.extended(
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => const InvoiceFormPage())),
-              icon: const Icon(Icons.add),
-              label: const Text('Rechnung'),
-            )
-          : null,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
@@ -79,6 +65,52 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
+}
+
+/// Einziger Einstieg zum Erfassen: öffnet ein Bottom Sheet mit
+/// Rechnung oder Bescheid.
+class _AddMenu extends StatelessWidget {
+  const _AddMenu();
+
+  Future<void> _open(BuildContext context) async {
+    final page = await showModalBottomSheet<Widget>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              key: const Key('add-invoice'),
+              leading: const Icon(Icons.receipt_long_outlined),
+              title: const Text('Rechnung'),
+              subtitle: const Text('Arztrechnung fotografieren oder eingeben'),
+              onTap: () => Navigator.of(sheet).pop(const InvoiceFormPage()),
+            ),
+            ListTile(
+              key: const Key('add-decision'),
+              leading: const Icon(Icons.document_scanner_outlined),
+              title: const Text('Bescheid'),
+              subtitle: const Text('Bescheid von Beihilfe oder PKV zuordnen'),
+              onTap: () => Navigator.of(sheet).pop(const DecisionScanPage()),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (page == null || !context.mounted) return;
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => page));
+  }
+
+  @override
+  Widget build(BuildContext context) => TextButton.icon(
+        key: const Key('add-menu'),
+        onPressed: () => _open(context),
+        icon: const Icon(Icons.document_scanner_outlined),
+        label: const Text('Hinzufügen'),
+      );
 }
 
 class _PersonSwitcher extends StatelessWidget {

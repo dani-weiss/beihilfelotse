@@ -115,7 +115,7 @@ class _InvoiceListPageState extends State<InvoiceListPage> {
                   }),
                 )
               : ListView.builder(
-                  padding: const EdgeInsets.only(bottom: 96),
+                  padding: const EdgeInsets.only(bottom: 16),
                   itemCount: items.length,
                   itemBuilder: (context, n) {
                     final item = items[n];

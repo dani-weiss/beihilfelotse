@@ -64,6 +64,13 @@ Future<void> pumpApp(WidgetTester tester, Repository repo,
   await tester.pumpAndSettle();
 }
 
+Future<void> addInvoice(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('add-menu')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('add-invoice')));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('Ohne Personen: Willkommen, Person anlegen', (tester) async {
     await pumpApp(tester, InMemoryRepository());
@@ -148,8 +155,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Keine Rechnungen'), findsOneWidget);
 
-    await tester.tap(find.byType(FloatingActionButton));
-    await tester.pumpAndSettle();
+    await addInvoice(tester);
     await tester.enterText(
         find.byKey(const Key('invoice-provider')), 'Dr. Muster');
     await tester.enterText(find.byKey(const Key('invoice-amount')), '123,45');
@@ -175,8 +181,7 @@ void main() {
           ],
         ]));
 
-    await tester.tap(find.byType(FloatingActionButton));
-    await tester.pumpAndSettle();
+    await addInvoice(tester);
     await tester.tap(find.byKey(const Key('scan-camera')));
     await tester.pumpAndSettle();
 
@@ -205,8 +210,7 @@ void main() {
     ]);
     await pumpApp(tester, repo, scanner: scanner);
 
-    await tester.tap(find.byType(FloatingActionButton));
-    await tester.pumpAndSettle();
+    await addInvoice(tester);
     await tester.tap(find.byKey(const Key('scan-file')));
     await tester.pumpAndSettle();
 
@@ -250,7 +254,9 @@ void main() {
           ],
         ]));
 
-    await tester.tap(find.byTooltip('Bescheid erfassen'));
+    await tester.tap(find.byKey(const Key('add-menu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('add-decision')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Fotografieren'));
     await tester.pumpAndSettle();
@@ -344,8 +350,7 @@ void main() {
     expect(await repo.loadInvoices(), hasLength(2));
 
     // Gleicher Betrag am gleichen Tag: Hinweis auf Duplikat.
-    await tester.tap(find.byType(FloatingActionButton));
-    await tester.pumpAndSettle();
+    await addInvoice(tester);
     await tester.enterText(
         find.byKey(const Key('invoice-provider')), 'Praxis b');
     await tester.enterText(find.byKey(const Key('invoice-amount')), '77');

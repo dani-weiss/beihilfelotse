@@ -23,7 +23,7 @@ class DashboardPage extends StatelessWidget {
     ];
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
         Row(
           children: [
@@ -156,15 +156,38 @@ class _BalanceCard extends StatelessWidget {
               ],
             ),
             Text(formatEuro(balance), style: theme.textTheme.headlineMedium),
-            Text(balance.isNegative
-                ? 'Du zahlst voraussichtlich drauf.'
-                : 'Du bekommst voraussichtlich mehr zurück, als die '
-                    'Rechnungen kosten.'),
+            Text(balanceExplanation(summary)),
           ],
         ),
       ),
     );
   }
+}
+
+/// Erklärt, wie das Ergebnis zustande kommt, mit Blick auf die
+/// Beitragsrückerstattung (BRE) der PKV.
+@visibleForTesting
+String balanceExplanation(YearSummary s) {
+  final balance = s.bestCaseBalance;
+  final bre = formatEuro(s.premiumRefund);
+  if (!s.pkvSubmissionPaysOff && s.premiumRefund.isPositive) {
+    return balance.isNegative
+        ? 'Gerechnet mit der Beitragsrückerstattung der PKV ($bre), weil '
+            'sich das Einreichen bei der PKV nicht lohnt. Trotzdem zahlst du '
+            'voraussichtlich drauf.'
+        : 'Reichst du nicht bei der PKV ein, bekommst du ihre '
+            'Beitragsrückerstattung ($bre). Die ist höher als der PKV-Anteil '
+            'deiner Rechnungen, du hast also voraussichtlich ein Plus.';
+  }
+  final lost = s.premiumRefundAlreadyLost
+      ? 'Die Beitragsrückerstattung der PKV entfällt, weil schon '
+          'eingereicht wurde. '
+      : 'Einreichen bei der PKV lohnt sich mehr als ihre '
+          'Beitragsrückerstattung. ';
+  return balance.isNegative
+      ? '${lost}Nach Erstattung durch Beihilfe und PKV zahlst du '
+          'voraussichtlich diesen Betrag selbst.'
+      : '${lost}Beihilfe und PKV erstatten voraussichtlich alles.';
 }
 
 /// Eingereichtes ohne Bescheid, mit direktem Weg zum Scannen.
