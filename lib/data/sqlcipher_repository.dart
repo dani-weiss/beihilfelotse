@@ -35,12 +35,14 @@ class SqlCipherRepository implements Repository {
     final db = await openDatabase(
       path,
       password: key,
-      version: 2,
+      version: 3,
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) await _createDecisions(db);
+        if (oldVersion < 3) await _createSettings(db);
       },
       onCreate: (db, version) async {
         await _createDecisions(db);
+        await _createSettings(db);
         await db.execute('''
           CREATE TABLE profiles (
             id TEXT PRIMARY KEY,
@@ -65,6 +67,26 @@ class SqlCipherRepository implements Repository {
           id TEXT PRIMARY KEY,
           json TEXT NOT NULL
         )''');
+
+  static Future<void> _createSettings(Database db) => db.execute('''
+        CREATE TABLE settings (
+          key TEXT PRIMARY KEY,
+          value TEXT NOT NULL
+        )''');
+
+  @override
+  Future<String?> loadSetting(String key) async {
+    final rows = await _db.query('settings',
+        columns: ['value'], where: 'key = ?', whereArgs: [key]);
+    return rows.isEmpty ? null : rows.first['value'] as String;
+  }
+
+  @override
+  Future<void> saveSetting(String key, String value) => _db.insert(
+        'settings',
+        {'key': key, 'value': value},
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
 
   @override
   Future<List<ReimbursementDecision>> loadDecisions() async {
