@@ -5,6 +5,7 @@ import 'dashboard_page.dart';
 import 'decision_scan_page.dart';
 import 'invoice_form_page.dart';
 import 'invoice_list_page.dart';
+import 'legal_page.dart';
 import 'profile_form_page.dart';
 import 'settings_page.dart';
 
@@ -24,6 +25,9 @@ class _HomePageState extends State<HomePage> {
 
     if (!state.loaded) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (!state.termsAccepted) {
+      return const ConsentPage();
     }
     if (state.profiles.isEmpty) {
       return const _Welcome();

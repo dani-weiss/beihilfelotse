@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:beihilfelotse/data/repository.dart';
+import 'package:beihilfelotse/legal/legal_texts.dart';
 import 'package:beihilfelotse/main.dart';
 import 'package:beihilfelotse/reminders/reminder_scheduler.dart';
 import 'package:beihilfelotse/scan/scanner.dart';
@@ -51,7 +52,13 @@ class FakeScanner implements TextScanner {
 }
 
 Future<void> pumpApp(WidgetTester tester, Repository repo,
-    {TextScanner? scanner, ReminderScheduler? reminders}) async {
+    {TextScanner? scanner,
+    ReminderScheduler? reminders,
+    bool termsAccepted = true}) async {
+  if (termsAccepted) {
+    await repo.saveSetting('terms_consent',
+        '{"version": $termsVersion, "acceptedAt": "2026-12-01T10:00:00.000"}');
+  }
   tester.view.physicalSize = const Size(1200, 4000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -72,6 +79,73 @@ Future<void> addInvoice(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('Erster Start: Zustimmung zu den Nutzungsbedingungen',
+      (tester) async {
+    final repo = InMemoryRepository();
+    await pumpApp(tester, repo, termsAccepted: false);
+    expect(find.byType(CheckboxListTile), findsOneWidget);
+    expect(find.text('Person anlegen'), findsNothing);
+
+    // Ohne Häkchen geht es nicht weiter.
+    await tester.tap(find.byKey(const Key('terms-accept')));
+    await tester.pumpAndSettle();
+    expect(find.text('Person anlegen'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('terms-checkbox')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('terms-accept')));
+    await tester.pumpAndSettle();
+    expect(find.text('Person anlegen'), findsOneWidget);
+
+    final saved = await repo.loadSetting('terms_consent');
+    expect(saved, contains('"version":$termsVersion'));
+    expect(saved, contains('2026-12-03'));
+  });
+
+  testWidgets('Ältere Zustimmung: erneut fragen', (tester) async {
+    final repo = InMemoryRepository(settings: {
+      'terms_consent':
+          '{"version": ${termsVersion - 1}, "acceptedAt": "2025-01-01T00:00:00.000"}',
+    });
+    await pumpApp(tester, repo, termsAccepted: false);
+    expect(find.text('Neue Nutzungsbedingungen'), findsOneWidget);
+  });
+
+  testWidgets('Einstellungen: Kontakt, Datenschutz, Nutzungsbedingungen',
+      (tester) async {
+    await pumpApp(tester, InMemoryRepository(profiles: [daniel]));
+    await tester.tap(find.text('Einstellungen').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Kontakt'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Angaben gemäß § 5 DDG'), findsOneWidget);
+    expect(find.textContaining('20459 Hamburg'), findsOneWidget);
+    expect(find.textContaining(Anbieter.email), findsWidgets);
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Datenschutzerklärung'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('ML Kit'), findsWidgets);
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Nutzungsbedingungen'));
+    await tester.pumpAndSettle();
+    expect(find.text('6. Haftung'), findsOneWidget);
+  });
+
+  test('Rechtstexte nennen nie die Versicherung beim Namen', () {
+    for (final doc in [imprint, privacyPolicy, termsOfUse]) {
+      for (final s in doc.sections) {
+        for (final p in s.paragraphs) {
+          expect(p.toLowerCase(), isNot(contains('debeka')));
+        }
+      }
+    }
+  });
+
   testWidgets('Ohne Personen: Willkommen, Person anlegen', (tester) async {
     await pumpApp(tester, InMemoryRepository());
     expect(find.text('Willkommen beim Beihilfelotsen'), findsOneWidget);

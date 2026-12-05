@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 import 'package:lotse_core/lotse_core.dart';
 
 import '../data/repository.dart';
+import '../legal/legal_texts.dart' show termsVersion;
 import '../reminders/reminder_scheduler.dart';
 import '../scan/scanner.dart';
 
@@ -99,6 +101,7 @@ class AppState extends ChangeNotifier {
     _profiles = await _repo.loadProfiles();
     _invoices = await _repo.loadInvoices();
     _decisions = await _repo.loadDecisions();
+    _termsConsent = TermsConsent.tryParse(await _repo.loadSetting(_termsKey));
     _loaded = true;
     notifyListeners();
   }
@@ -118,6 +121,23 @@ class AppState extends ChangeNotifier {
       if (i.id == id) return i;
     }
     return null;
+  }
+
+  static const _termsKey = 'terms_consent';
+  TermsConsent? _termsConsent;
+
+  /// Zustimmung zu den Nutzungsbedingungen, falls erteilt.
+  TermsConsent? get termsConsent => _termsConsent;
+
+  /// Ob der aktuellen Version der Nutzungsbedingungen zugestimmt wurde.
+  bool get termsAccepted => (_termsConsent?.version ?? 0) >= termsVersion;
+
+  Future<void> acceptTerms() async {
+    final consent =
+        TermsConsent(version: termsVersion, acceptedAt: _clock());
+    await _repo.saveSetting(_termsKey, consent.encode());
+    _termsConsent = consent;
+    notifyListeners();
   }
 
   Future<void> saveProfile(InsuranceProfile profile) async {
@@ -215,6 +235,30 @@ class AppState extends ChangeNotifier {
     final rnd = Random.secure();
     return List.generate(16, (_) => rnd.nextInt(256).toRadixString(16).padLeft(2, '0'))
         .join();
+  }
+}
+
+/// Zustimmung zu einer Version der Nutzungsbedingungen, lokal gespeichert.
+class TermsConsent {
+  const TermsConsent({required this.version, required this.acceptedAt});
+
+  final int version;
+  final DateTime acceptedAt;
+
+  String encode() => jsonEncode(
+      {'version': version, 'acceptedAt': acceptedAt.toIso8601String()});
+
+  static TermsConsent? tryParse(String? text) {
+    if (text == null) return null;
+    try {
+      final json = jsonDecode(text) as Map<String, Object?>;
+      return TermsConsent(
+        version: json['version'] as int,
+        acceptedAt: DateTime.parse(json['acceptedAt'] as String),
+      );
+    } catch (_) {
+      return null;
+    }
   }
 }
 

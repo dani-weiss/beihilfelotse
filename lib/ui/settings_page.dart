@@ -8,9 +8,11 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../legal/legal_texts.dart';
 import '../state/app_state.dart';
 import 'format.dart';
 import 'help.dart';
+import 'legal_page.dart';
 import 'profile_form_page.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -81,6 +83,15 @@ class SettingsPage extends StatelessWidget {
           subtitle: Text('Alle Daten liegen verschlüsselt nur auf diesem '
               'Gerät. Es gibt keine Cloud und keine Synchronisierung.'),
         ),
+        const Divider(),
+        for (final doc in [imprint, privacyPolicy, termsOfUse])
+          ListTile(
+            dense: true,
+            title: Text(doc.title),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => LegalPage.open(context, doc),
+          ),
+        const SizedBox(height: 16),
       ],
     );
   }
