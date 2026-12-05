@@ -122,6 +122,7 @@ void main() {
     expect(find.textContaining('Angaben gemäß § 5 DDG'), findsOneWidget);
     expect(find.textContaining('20459 Hamburg'), findsOneWidget);
     expect(find.textContaining(Anbieter.email), findsWidgets);
+    expect(find.textContaining('DE306866724'), findsOneWidget);
     tester.state<NavigatorState>(find.byType(Navigator)).pop();
     await tester.pumpAndSettle();
 

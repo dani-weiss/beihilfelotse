@@ -43,6 +43,7 @@ class Anbieter {
   ];
   static const phone = '+49 156 78846132';
   static const email = 'support@beihilfelotse.de';
+  static const vatId = 'DE306866724';
 
   static String get postalAddress =>
       [name, 'Inhaber: $owner', ...addressLines].join('\n');
@@ -58,6 +59,10 @@ final imprint = LegalDocument(
     const LegalSection('Kontakt', [
       'Telefon: ${Anbieter.phone}\nE-Mail: ${Anbieter.email}',
       'Fragen, Fehler und Wünsche zur App schickst du am besten per E-Mail.',
+    ]),
+    const LegalSection('Umsatzsteuer-ID', [
+      'Umsatzsteuer-Identifikationsnummer gemäß § 27a Umsatzsteuergesetz:\n'
+          '${Anbieter.vatId}',
     ]),
     const LegalSection('Verbraucherstreitbeilegung', [
       'Wir sind nicht bereit und nicht verpflichtet, an '
