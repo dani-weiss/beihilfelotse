@@ -167,8 +167,8 @@ final privacyPolicy = LegalDocument(
     ]),
     const LegalSection('8. App Store und Google Play', [
       'Wenn du die App über den App Store von Apple oder über Google Play '
-          'lädst, verarbeiten Apple bzw. Google dabei Daten wie deine '
-          'Konto- und Gerätedaten in eigener Verantwortung. Wir erhalten von '
+          'kaufst und lädst, verarbeiten Apple bzw. Google dabei Daten wie deine '
+          'Konto-, Zahlungs- und Gerätedaten in eigener Verantwortung. Wir erhalten von '
           'dort nur zusammengefasste Statistiken (z. B. Anzahl der Downloads) '
           'und, falls du das in den Einstellungen deines Geräts erlaubt hast, '
           'anonyme Absturzberichte. Daraus können wir keine Rückschlüsse auf '
@@ -221,19 +221,26 @@ final termsOfUse = LegalDocument(
           'Wie wir mit Daten umgehen, steht in der Datenschutzerklärung.',
     ]),
     const LegalSection('2. Was die App ist', [
-      'Die App ist ein kostenloses Hilfsmittel, mit dem du deine '
+      'Die App ist ein Hilfsmittel, mit dem du deine '
           'Arztrechnungen, Einreichungen bei Beihilfe und privater '
           'Krankenversicherung (PKV), Erstattungen und Fristen selbst '
           'verwalten kannst. Sie schätzt anhand deiner Eingaben, was dir '
           'erstattet wird und ob sich das Einreichen bei der PKV im Hinblick '
           'auf eine Beitragsrückerstattung lohnt, und erinnert dich an '
           'Fristen.',
-      'Es besteht kein Anspruch darauf, dass die App fehlerfrei oder '
-          'jederzeit verfügbar ist, dass sie weiterentwickelt wird oder dass '
-          'sie auf jedem Gerät und jeder Betriebssystemversion läuft. Wir '
-          'können die App ändern oder einstellen.',
+      'Wir stellen Aktualisierungen bereit, soweit das gesetzlich '
+          'vorgeschrieben ist, damit die App funktionsfähig und sicher '
+          'bleibt. Einen Anspruch auf neue Funktionen gibt es nicht. Die App '
+          'läuft auf den Geräten und Betriebssystemversionen, die im App '
+          'Store bzw. bei Google Play angegeben sind.',
     ]),
-    const LegalSection('3. Keine Beratung', [
+    const LegalSection('3. Kauf', [
+      'Die App kaufst du über den App Store von Apple oder über Google '
+          'Play. Für Kauf, Bezahlung, Rückerstattung und Widerruf gelten die '
+          'Bedingungen des jeweiligen Stores. Deine gesetzlichen Rechte bei '
+          'Mängeln der App bleiben unberührt.',
+    ]),
+    const LegalSection('4. Keine Beratung', [
       'Die App ist keine Rechts-, Steuer- oder Versicherungsberatung und '
           'ersetzt sie nicht. Sie steht in keiner Verbindung zu einer '
           'Beihilfestelle, einem Dienstherrn oder einem '
@@ -246,9 +253,9 @@ final termsOfUse = LegalDocument(
           'die Werte in der App und wende dich im Zweifel an deine '
           'Beihilfestelle, deine PKV oder eine fachkundige Beratung.',
     ]),
-    const LegalSection('4. Berechnungen, Texterkennung und Erinnerungen', [
-      'Alle Berechnungen, Empfehlungen und Hinweise der App sind ohne Gewähr. '
-          'Sie hängen von deinen Eingaben und den voreingestellten Werten ab '
+    const LegalSection('5. Berechnungen, Texterkennung und Erinnerungen', [
+      'Berechnungen, Empfehlungen und Hinweise der App sind unverbindliche '
+          'Schätzungen. Sie hängen von deinen Eingaben und den voreingestellten Werten ab '
           'und können falsch sein. Die automatische Texterkennung kann '
           'Beträge, Daten oder Namen falsch erkennen. Prüfe erkannte Werte '
           'immer mit dem Beleg.',
@@ -258,36 +265,46 @@ final termsOfUse = LegalDocument(
           'von Antragsfristen und für die Entscheidung, ob und wann du '
           'Rechnungen einreichst, bist du selbst verantwortlich.',
     ]),
-    const LegalSection('5. Deine Daten und Sicherungen', [
+    const LegalSection('6. Deine Daten und Sicherungen', [
       'Deine Daten liegen nur auf deinem Gerät. Wir können sie nicht '
           'wiederherstellen. Geht das Gerät verloren, wird die App gelöscht '
           'oder ist die Datenbank beschädigt, können die Daten verloren sein. '
           'Erstelle deshalb regelmäßig eine Sicherung und bewahre deine '
           'Original-Belege so auf, wie es Beihilfe und PKV verlangen.',
     ]),
-    const LegalSection('6. Haftung', [
-      'Die App wird unentgeltlich überlassen. Wir haften deshalb nur für '
-          'Vorsatz und grobe Fahrlässigkeit.',
-      'Für leichte Fahrlässigkeit haften wir nicht. Das gilt insbesondere '
-          'für Schäden durch falsche Berechnungen oder Empfehlungen, falsch '
-          'erkannte Werte, falsche oder ausgebliebene Erinnerungen, versäumte '
-          'Fristen, entgangene Erstattungen oder Beitragsrückerstattungen und '
-          'für Datenverlust.',
-      'Unberührt bleibt die Haftung für Schäden aus der Verletzung des '
-          'Lebens, des Körpers oder der Gesundheit, nach dem '
-          'Produkthaftungsgesetz, bei arglistig verschwiegenen Mängeln und '
-          'aus einer ausdrücklich übernommenen Garantie.',
+    const LegalSection('7. Haftung', [
+      'Wir haften unbeschränkt für Vorsatz und grobe Fahrlässigkeit, für '
+          'Schäden aus der Verletzung des Lebens, des Körpers oder der '
+          'Gesundheit, nach dem Produkthaftungsgesetz, bei arglistig '
+          'verschwiegenen Mängeln und aus einer ausdrücklich übernommenen '
+          'Garantie.',
+      'Bei leichter Fahrlässigkeit haften wir nur, wenn wir eine '
+          'wesentliche Vertragspflicht verletzen, also eine Pflicht, deren '
+          'Erfüllung die ordnungsgemäße Nutzung der App überhaupt erst '
+          'ermöglicht und auf deren Einhaltung du regelmäßig vertrauen darfst. '
+          'In diesem Fall ist die Haftung auf den bei Vertragsschluss '
+          'vorhersehbaren, vertragstypischen Schaden begrenzt. Im Übrigen ist '
+          'die Haftung für leichte Fahrlässigkeit ausgeschlossen.',
+      'Weil die App ausdrücklich keine Beratung ist und alle Ergebnisse von '
+          'deinen Eingaben und deiner eigenen Prüfung abhängen (Abschnitte 4 '
+          'und 5), gehört es nicht zu unseren wesentlichen Pflichten, dass '
+          'Berechnungen, Empfehlungen, erkannte Werte oder Erinnerungen in '
+          'jedem Einzelfall zutreffen. Typische Folgeschäden wie versäumte '
+          'Fristen, entgangene Erstattungen oder Beitragsrückerstattungen '
+          'sind daher nur in den Fällen des ersten Absatzes erfasst. Für '
+          'Datenverlust haften wir nur in dem Umfang, in dem er auch bei '
+          'regelmäßiger Sicherung (Abschnitt 6) eingetreten wäre.',
       'Diese Regeln gelten auch für unsere gesetzlichen Vertreter und '
           'Erfüllungsgehilfen.',
     ]),
-    const LegalSection('7. Nutzungsrecht', [
+    const LegalSection('8. Nutzungsrecht', [
       'Du darfst die App für deine eigenen Zwecke und die deiner Angehörigen '
           'nutzen. Es ist nicht erlaubt, die App zu verändern, zu '
           'dekompilieren oder weiterzuverkaufen, soweit das Gesetz dies nicht '
           'ausdrücklich erlaubt. Für den Bezug über den App Store oder Google '
           'Play gelten zusätzlich deren Bedingungen.',
     ]),
-    LegalSection('8. Änderungen dieser Bedingungen', [
+    LegalSection('9. Änderungen dieser Bedingungen', [
       'Wir können diese Bedingungen ändern, z. B. wenn neue Funktionen '
           'hinzukommen oder sich die Rechtslage ändert. Bei einer wesentlichen '
           'Änderung fragt die App beim nächsten Start erneut nach deiner '
@@ -295,7 +312,7 @@ final termsOfUse = LegalDocument(
           'deine Daten bleiben aber auf dem Gerät erhalten.',
       'Version der Bedingungen: $termsVersion',
     ]),
-    const LegalSection('9. Schlussbestimmungen', [
+    const LegalSection('10. Schlussbestimmungen', [
       'Es gilt das Recht der Bundesrepublik Deutschland. Bist du '
           'Verbraucher, gilt diese Rechtswahl nur, soweit dir dadurch nicht '
           'der Schutz zwingender Vorschriften des Staates entzogen wird, in '

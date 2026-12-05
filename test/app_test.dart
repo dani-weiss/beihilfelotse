@@ -134,7 +134,15 @@ void main() {
 
     await tester.tap(find.text('Nutzungsbedingungen'));
     await tester.pumpAndSettle();
-    expect(find.text('6. Haftung'), findsOneWidget);
+    expect(find.text('7. Haftung'), findsOneWidget);
+  });
+
+  test('Nutzungsbedingungen: kein Hinweis auf eine kostenlose App', () {
+    final text = [
+      for (final s in termsOfUse.sections) ...s.paragraphs,
+    ].join(' ').toLowerCase();
+    expect(text, isNot(contains('kostenlos')));
+    expect(text, isNot(contains('unentgeltlich')));
   });
 
   test('Rechtstexte nennen nie die Versicherung beim Namen', () {
